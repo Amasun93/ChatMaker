@@ -1,0 +1,32 @@
+schema_version: "1.0"
+id: source-esp-mosaico-v1-2-official
+title: 乐鑫 ESP-Mosaico V1.2 官方硬件、BSP 和工具资料
+board_id: esp-mosaico-v1-2
+source_type: canonical-board-documentation
+canonical_url: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s31/esp-mosaico/user_guide.html
+license_use_boundary: >
+  ChatMaker pages contain author-written classroom guidance and links to Espressif documentation.
+  Manufacturer diagrams, source code samples, firmware and binaries are not copied into the Wiki pages.
+cleaning_version: chatmaker-esp-mosaico-v1-2-wiki-v1
+review_date: "2026-11-24"
+cleaning_verified:
+  status: verified
+  date: "2026-11-24"
+  evidence: Official V1.2 guide, hardware revision notes, pin tables and BSP links were organized into eight author-written sections.
+source_reviewed:
+  status: verified
+  date: "2026-11-24"
+  evidence: Compared the current V1.2 guide with the linked V1.0 revision page. Checked the ESP32-S31 target, two I2C buses, display pins, module-slot pins and USB download notes.
+publication_approved:
+  status: verified
+  date: "2026-11-24"
+  evidence: Approved for the ChatMaker source Wiki. Local code compilation, firmware upload and physical effects remain separate evidence gates.
+page_declarations:
+  - {stable_id: esp-mosaico-v1-2-start-here, path: published/boards/esp-mosaico-v1-2/start-here.md}
+  - {stable_id: esp-mosaico-v1-2-identify-and-safety, path: published/boards/esp-mosaico-v1-2/identify-and-safety.md}
+  - {stable_id: esp-mosaico-v1-2-pins-and-electrical, path: published/boards/esp-mosaico-v1-2/pins-and-electrical.md}
+  - {stable_id: esp-mosaico-v1-2-toolchains-and-upload, path: published/boards/esp-mosaico-v1-2/toolchains-and-upload.md}
+  - {stable_id: esp-mosaico-v1-2-components-and-wiring, path: published/boards/esp-mosaico-v1-2/components-and-wiring.md}
+  - {stable_id: esp-mosaico-v1-2-libraries-and-examples, path: published/boards/esp-mosaico-v1-2/libraries-and-examples.md}
+  - {stable_id: esp-mosaico-v1-2-web-and-protocol, path: published/boards/esp-mosaico-v1-2/web-and-protocol.md}
+  - {stable_id: esp-mosaico-v1-2-troubleshooting, path: published/boards/esp-mosaico-v1-2/troubleshooting.md}

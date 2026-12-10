@@ -70,6 +70,24 @@
       "runtime_cli": "chatmaker-hardware",
       "runtime_module": "chatmaker.hardware.workflow"
     },
+    "esp-mosaico-v1-2": {
+      "identification": "manual",
+      "knowledge": {
+        "delivery": "source",
+        "index_path": "knowledge/boards/esp-mosaico-v1-2.yaml",
+        "pack_id": "chatmaker-board-esp-mosaico-v1-2-knowledge",
+        "source_ref": "source-esp-mosaico-v1-2-official"
+      },
+      "mechanics": {
+        "fit_verified": false,
+        "notes": "官方资料给出 CoreBoard 与 BaseBoard 结构，外壳和紧凑安装仍需按实物测量。",
+        "profile_path": null,
+        "status": "research-required"
+      },
+      "record_path": "packs/boards/esp-mosaico-v1-2.yaml",
+      "runtime_cli": "chatmaker-mosaico",
+      "runtime_module": "chatmaker.hardware.esp_mosaico"
+    },
     "esp32-c3-devkitm-1": {
       "identification": "manual",
       "knowledge": {

@@ -2,6 +2,18 @@
 
 这是面向老师、学生和体验者的公开更新记录。最新更新放在最上面，标明日期和对应的版本标签或主分支提交。
 
+## 2026-12-10 · ESP-Mosaico V1.2 Vibe 安全下载链与板载 Wiki 升级
+
+- 新增 `chatmaker-mosaico` 安全下载链入口（`chatmaker.hardware.esp_mosaico`），封装固定版本 ESP-IDF v6.2（`esp32s31`）+ Vibe Mode `iris system-update` 增量推送、`orphaned` USB 自动释放与真机状态/日志/截图验收。
+- 明确“首次配置一次性安装 vs 日常 30–50 秒增量推送”分工，内置 Windows 超短真实物理 `IDF_TOOLS_PATH`（避开 260 字符 MAX_PATH `<charconv>` 报错）检查与零下载复用探测。
+- 升级 `esp-mosaico-v1-2` 八节板载 Wiki 与 [真机验收记录](docs/verification/2026-12-10-esp-mosaico-vibe-toolchain.md)，补齐 400Hz `esp_timer` 替代 `xTaskDelayUntil`、显示先于按键初始化防 Flash ISR 崩溃与 `bsp_led_init` V1.2 不支持等真机实测避坑结论。
+
+## 2026-11-24 · 接入乐鑫 ESP-Mosaico V1.2
+
+- 新增 `esp-mosaico-v1-2` 板卡记录和八节 Knowledge，覆盖 ESP32-S31、480×480 触摸屏、音频、IMU、磁力计、NAND、左右模块槽和两组 I2C。
+- 连接实机完成只读识别。esptool 检测到 ESP32-S31，出厂固件报告 `mosaico_factory_test`、`esp-mosaico/v2` 和 `esp32s31`，Windows 暴露 `ESP-Iris` console/data 两个接口。
+- 官方 ESP-IDF `esp32s31` 与 Arduino-ESP32 4.x 作为待准备工具链登记。现有 ChatMaker 托管 Arduino 3.3.x 环境暂不宣称支持编译、写入或实体效果。
+
 ## 2026-11-19 · 微雪 V2 的编译、外设和实时交互
 
 - Windows 托管 ESP32-S3 编译使用 GCC 目标头文件的绝对路径。迭代可指定固定构建目录、编译超时和并发数，烧录使用当前编译单独导出的产物。

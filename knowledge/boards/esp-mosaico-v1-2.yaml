@@ -1,0 +1,13 @@
+schema_version: "1.0"
+kind: knowledge-index
+board_id: esp-mosaico-v1-2
+max_section_bytes: 65536
+sections:
+  - {section_id: start-here, title: ESP-Mosaico 从这里开始, summary: 先确认 CoreBoard V1.2 和 BaseBoard，再从 USB 出厂固件识别与官方 BSP 路线开始。, consumers: [chatmaker, chatduino, chatweb, chatcad], topics: [esp-mosaico, esp32-s31, v1-2, classroom], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}
+  - {section_id: identify-and-safety, title: 识别型号和安全边界, summary: 看 CoreBoard 丝印、确认 ESP32-S31 和 USB 设备，不把 V1.0 的资料套到 V1.2。, consumers: [chatmaker, chatduino, chatweb, chatcad], topics: [identity, safety, revision, usb], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}
+  - {section_id: pins-and-electrical, title: 引脚和电气规则, summary: 区分内部 I2C0、外部 I2C1、扩展槽电源、USB Serial/JTAG 和 NAND 保留脚。, consumers: [chatmaker, chatduino, chatweb], topics: [pins, gpio, i2c, electrical], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}
+  - {section_id: toolchains-and-upload, title: 工具链和写入, summary: 走 ESP-IDF v6.2（esp32s31）与 Vibe Mode 安全下载链（chatmaker-mosaico / iris system-update）；首次环境一次性安装，Windows 需超短物理 IDF_TOOLS_PATH，禁裸用 idf.py flash。, consumers: [chatmaker, chatduino], topics: [compile, upload, esp-idf, arduino], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}
+  - {section_id: components-and-wiring, title: 板载器件和扩展接线, summary: 屏幕、触摸、音频、IMU、磁力计、NAND 和左右模块槽已经在板上。, consumers: [chatmaker, chatduino, chatweb, chatcad], topics: [display, touch, audio, sensors, expansion], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}
+  - {section_id: libraries-and-examples, title: BSP、库和第一个例子, summary: 用官方 BSP 驱动 480×480 CO5300 屏幕、GPIO8 震动、GPIO7 按键与 BMI270 400Hz ±16G（V1.2 无板载 LED），显示先于按键初始化。, consumers: [chatmaker, chatduino], topics: [bsp, examples, display, button], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}
+  - {section_id: web-and-protocol, title: USB、串口和网页通信, summary: 工厂固件提供 ESP-Iris console 和 data 两个接口，下载模式会让 USB 端口暂时消失再出现。, consumers: [chatmaker, chatduino, chatweb], topics: [usb, serial, cdc, protocol], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}
+  - {section_id: troubleshooting, title: 常见问题和排错, summary: 按 Windows 260 字符短路径、100Hz Tick 与 esp_timer、显示先于按键 ISR、orphaned USB 释放与硬件修订差异顺序排错。, consumers: [chatmaker, chatduino, chatweb, chatcad], topics: [troubleshooting, boot, compile, upload, verification], pack_id: chatmaker-board-esp-mosaico-v1-2-knowledge}

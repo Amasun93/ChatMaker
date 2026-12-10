@@ -1,0 +1,126 @@
+schema_version: "1.0"
+kind: board
+id: esp-mosaico-v1-2
+name: 乐鑫 ESP-Mosaico CoreBoard V1.2
+aliases: [ESP-Mosaico, ESP-MOSAICO, ESP-Mosaico V1.2, ESP32-S31 Mosaico]
+summary: 基于 ESP32-S31 的模块化智能交互开发套件，集成 480×480 触摸屏、音频、IMU、磁力计、振动马达和左右 2×10P 扩展槽。
+family: esp32-s31
+mcu: ESP32-S31NRV16
+logic_voltage: 3.3
+chatmaker:
+  runtime_cli: chatmaker-mosaico
+  runtime_module: chatmaker.hardware.esp_mosaico
+  identification: manual
+  knowledge_delivery: source
+mechanics:
+  status: research-required
+  profile_path: null
+  fit_verified: false
+  notes: 官方资料给出 CoreBoard 与 BaseBoard 结构，外壳和紧凑安装仍需按实物测量。
+identity:
+  carrier_board: ESP-Mosaico CoreBoard V1.2 with BaseBoard
+  hardware_revision: V1.2
+  physical_confirmation_required: true
+  forbidden_aliases: [ESP-Mosaico V1.0, ESP-Mosaico V1.0 CoreBoard]
+  observed_usb:
+    chip: ESP32-S31
+    factory_application: mosaico_factory_test
+    factory_protocol: esp-mosaico/v2
+    console_device: ESP-Iris 0.2 console
+    data_device: ESP-Iris 0.2 data
+sources:
+  - title: Espressif ESP-Mosaico V1.2 User Guide
+    url: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s31/esp-mosaico/user_guide.html
+  - title: Espressif ESP-Mosaico V1.0 User Guide for revision comparison
+    url: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s31/esp-mosaico/user_guide_v1.0.html
+  - title: Espressif ESP32-S31 Arduino support documentation
+    url: https://docs.espressif.com/projects/arduino-esp32/en/latest/getting_started.html
+  - title: Espressif ESP-Mosaico BSP and examples
+    url: https://github.com/espressif/esp-bsp/tree/master/bsp/esp_mosaico
+verification:
+  source_reviewed:
+    status: verified
+    checked_at: "2026-11-24"
+    evidence: Official V1.2 guide, revision notes, pin tables and BSP route were reviewed. V1.2 is kept separate from V1.0 because the display reset and clock pins, I2C split and indicator hardware differ.
+    method: source-review
+  code_compiled:
+    status: verified
+    checked_at: "2026-12-10"
+    evidence_ref: docs/verification/2026-12-10-esp-mosaico-vibe-toolchain.md
+    evidence: Using pinned ESP-IDF v6.2 (7b9cc1ac79f8) with a short Windows IDF_TOOLS_PATH (D:\et) and target esp32s31, rocket_blackbox compiled into an atomic ESP-Iris bundle (871655 bytes).
+    method: command-result
+  firmware_uploaded:
+    status: verified
+    checked_at: "2026-12-10"
+    evidence_ref: docs/verification/2026-12-10-esp-mosaico-vibe-toolchain.md
+    evidence: Pushed via iris system-update (retaining vibe_mode recovery). Post-update device-status returned firmware_mode=normal, crash_count=0, BMI270 400Hz +-16G startup logs, and a clean 480x480 live GSP screenshot.
+    method: command-result
+  physical_effect_verified:
+    status: unverified
+    checked_at: null
+    evidence: 480x480 GSP UI screenshot and BMI270 400Hz +-16G startup logs passed after system-update, while hands-on shake thresholds, motor haptics and touch interaction still require manual confirmation.
+  hardware_identified:
+    status: verified
+    checked_at: "2026-11-24"
+    evidence: esptool detected ESP32-S31 on the connected board with MAC 1c:29:04:d0:93:44. Windows exposed the factory console and data interfaces as COM7 and COM6 with USB VID 303A PID 4002. The data stream reported mosaico_factory_test, esp-mosaico/v2 and esp32s31.
+    method: serial-observation
+pins:
+  - {id: GPIO0, capabilities: [digital-input, digital-output, i2c1-sda, external-module]}
+  - {id: GPIO1, capabilities: [digital-input, digital-output, i2c1-scl, external-module]}
+  - {id: GPIO2, capabilities: [digital-input, digital-output, sensor-interrupt]}
+  - {id: GPIO3, capabilities: [digital-input, digital-output, i2c0-scl, onboard-shared]}
+  - {id: GPIO6, capabilities: [digital-input, touch-interrupt, onboard-shared]}
+  - {id: GPIO7, capabilities: [digital-input, onboard-button, active-low]}
+  - {id: GPIO8, capabilities: [digital-output, vibration-motor, active-high]}
+  - {id: GPIO42, capabilities: [qspi-clock, onboard-display, reserved]}
+  - {id: GPIO44, capabilities: [display-reset, onboard-display, reserved]}
+  - {id: GPIO56, capabilities: [i2c0-sda, onboard-shared]}
+  - {id: GPIO57, capabilities: [power-switch, reserved]}
+  - {id: GPIO60, capabilities: [external-power-control, active-low, reserved]}
+  - {id: GPIO33/GPIO34, capabilities: [usb-serial-jtag, reserved]}
+  - {id: GPIO20-GPIO25, capabilities: [spi-nand, reserved]}
+  - {id: 3V3, kind: power-rail, capabilities: [power, 3.3v, external-module]}
+  - {id: 5V_IN, kind: power-rail, capabilities: [power-input, external-module, battery-charge]}
+  - {id: 5V_OUT, kind: power-rail, capabilities: [power-output, external-module]}
+  - {id: GND, kind: ground, capabilities: [ground, shared]}
+onboard_hardware:
+  - id: esp-mosaico-display-touch
+    name: 480×480 QSPI AMOLED and CST9220-series touch controller
+    category: display-touch
+    interface: {type: qspi-plus-i2c, address: "0x5A", sda_pin: GPIO56, scl_pin: GPIO3, interrupt_gpio: 6}
+    source_ids: [source-esp-mosaico-v1-2-official]
+  - id: esp-mosaico-audio
+    name: ES8311 codec, NS4150B amplifier, microphone and speaker
+    category: audio
+    interface: {type: i2s-plus-i2c, address: "0x19", sda_pin: GPIO56, scl_pin: GPIO3}
+    source_ids: [source-esp-mosaico-v1-2-official]
+  - id: esp-mosaico-motion
+    name: BMI270 IMU and two BMM150 magnetometers
+    category: motion
+    interface: {type: i2c, address: "0x69", sda_pin: GPIO56, scl_pin: GPIO3, interrupt_gpio: 2}
+    source_ids: [source-esp-mosaico-v1-2-official]
+  - id: esp-mosaico-nand
+    name: 1 Gbit SPI NAND
+    category: storage
+    interface: {type: spi-nand}
+    source_ids: [source-esp-mosaico-v1-2-official]
+constraints:
+  - Confirm the CoreBoard silkscreen is V1.2 before using the V1.2 display and I2C mapping. V1.0 uses different display and power details.
+  - GPIO signals are 3.3 V. Do not feed 5 V directly into a GPIO.
+  - Keep GPIO20-GPIO25 for onboard SPI NAND and GPIO33/GPIO34 for USB Serial/JTAG unless the BSP explicitly releases them.
+  - GPIO56/GPIO3 serve the internal I2C0 bus. Use GPIO0/GPIO1 for external module I2C1.
+  - GPIO49, GPIO52, GPIO54, GPIO37 and GPIO40 are shared with the onboard audio codec on the right module slot. Do not use them for expansion while audio is required.
+  - GPIO60 must be driven low before the module-slot 3.3 V and 5 V rails are available.
+  - The first firmware download may require holding BOOT while powering on. The USB device disconnects and reappears when the chip resets.
+  - ChatMaker manages ESP-Mosaico V1.2 via Vibe Mode and ESP-IDF esp32s31 (chatmaker-mosaico / iris system-update). Do not overwrite the vibe_mode recovery partition with raw idf.py flash, and keep Windows IDF_TOOLS_PATH as a short physical path (e.g. D:\et) to avoid the 260-char MAX_PATH picolibc header failure.
+  - Initialize display/GSP before bsp_iot_button_create() so the global GPIO ISR uses ESP_INTR_FLAG_LOWMED rather than IRAM, and use esp_timer instead of xTaskDelayUntil for >100Hz IMU sampling under CONFIG_FREERTOS_HZ=100.
+toolchains:
+  - id: esp-idf-esp32s31
+    target: esp32s31
+    status: verified_supported
+    entrypoint: chatmaker-mosaico
+    evidence: Verified 2026-12-10 on live ESP-Mosaico V1.2 with pinned ESP-IDF v6.2 (7b9cc1ac79f8), esp-mosaico-vibe workspace, short Windows IDF_TOOLS_PATH, and iris system-update.
+  - id: arduino-esp32-esp32s31
+    status: source-reviewed-preparation-pending
+    target: esp32s31
+    evidence: Official Arduino-ESP32 documentation lists ESP32-S31 support. ChatMaker's pinned 3.3.x environment does not include this target, and the exact package version and FQBN still need local preparation.

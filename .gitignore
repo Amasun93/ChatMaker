@@ -19,3 +19,5 @@ knowledge_sources/raw/
 knowledge_sources/cleaned/
 .workbuddy/
 .chatmaker-runtime/
+backups/
+work/

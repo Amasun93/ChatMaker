@@ -15,6 +15,7 @@
 | Seeed XIAO ESP32S3 普通版 | `seeed-xiao-esp32s3`。USB-C 接电脑，先试用户灯。传感器用 3.3 V，D4 是 SDA，D5 是 SCL。普通版和 Sense 按套件及扩展板确认。 |
 | Seeed XIAO ESP32S3 Sense | `seeed-xiao-esp32s3-sense`。接好原装相机扩展板，先跑串口抓帧。板载 SD 与 D8/D9/D10 的 SPI 共用，GPIO21 给 SD 片选时避免直接控制用户灯。 |
 | 微雪 ESP32-S3-Touch-LCD-2.8 | `waveshare-esp32-s3-touch-lcd-2-8`。先看背面 V1 或 V2，再走[屏幕和触摸板说明](waveshare-s3-touch-lcd-2-8.md)。 |
+| 乐鑫 ESP-Mosaico CoreBoard V1.2 | `esp-mosaico-v1-2`。先确认 CoreBoard V1.2 和 BaseBoard，使用 `chatmaker-mosaico` 走 Vibe Mode 安全下载链与 ESP-IDF `esp32s31`（首次一次性配置后即可快速增量推送；Arduino 3.3.x 尚未接入 S31）。 |
 | 星核板 v4.2.2 | `idmc-0001-starcore-v4-2-2`。确认主控版本。Windows x64 可走托管编译，模块和接线按[星核课堂模块说明](starcore-classroom-modules.md)核对。 |
 | 经典掌控板 V2.x | `mpython-classic-v2x`。确认经典型号，再走对应编译路线。实物修订可能影响板载器件，先核对要用的功能。 |
 | 掌控板 3.0 | `mpython-v3`。确认是 3.0 彩屏板，再按 3.0 的独立工具路线和屏幕例程开始。 |
