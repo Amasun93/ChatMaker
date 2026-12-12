@@ -41,6 +41,7 @@ EXPECTED_COMMANDS = {
     "chatmaker-sim",
     "chatmaker-waveshare-s3",
     "chatmaker-board-identify",
+    "chatmaker-mosaico",
     "chatmaker-nano",
     "chatmaker-uno",
     "chatmaker-esp32",
