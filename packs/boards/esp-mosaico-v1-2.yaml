@@ -13,10 +13,10 @@ chatmaker:
   identification: manual
   knowledge_delivery: source
 mechanics:
-  status: research-required
-  profile_path: null
+  status: profile-available
+  profile_path: knowledge/mechanical/boards/esp-mosaico-v1-2.json
   fit_verified: false
-  notes: 官方资料给出 CoreBoard 与 BaseBoard 结构，外壳和紧凑安装仍需按实物测量。
+  notes: 已补全官方外壳 STL（44.90×44.90×11.10 mm，树脂成品实测约 45.19×45.19×11.48 mm）、2.16 寸 AMOLED（有效区 38.39×38.39 mm、700 cd/m²）及接口/磁铁坐标；紧配结构仍需实机打印验证。
 identity:
   carrier_board: ESP-Mosaico CoreBoard V1.2 with BaseBoard
   hardware_revision: V1.2
@@ -37,6 +37,10 @@ sources:
     url: https://docs.espressif.com/projects/arduino-esp32/en/latest/getting_started.html
   - title: Espressif ESP-Mosaico BSP and examples
     url: https://github.com/espressif/esp-bsp/tree/master/bsp/esp_mosaico
+  - title: 2.16-inch 480x480 QSPI AMOLED Display Datasheet (H0216F002AMT004-1 V1)
+    url: https://dl.espressif.com/AE/H0216F002AMT004-1%20V1%E8%A7%84%E6%A0%BC%E4%B9%A62.16%E5%AF%B8%20480X480%20QSPI%20MIPI%20%20AMOLED.pdf
+  - title: Espressif ESP-Mosaico Official Enclosure & Battery Base Models (MakerWorld)
+    url: https://makerworld.com/zh/@ESP_MOSAICO
 verification:
   source_reviewed:
     status: verified
@@ -85,7 +89,7 @@ pins:
   - {id: GND, kind: ground, capabilities: [ground, shared]}
 onboard_hardware:
   - id: esp-mosaico-display-touch
-    name: 480×480 QSPI AMOLED and CST9220-series touch controller
+    name: 2.16-inch 480×480 QSPI AMOLED (CO5300, 700 cd/m², 50000:1, active 38.39×38.39 mm) and CST9220 touch (viewing 38.99×38.99 mm, glass 43.3×43.3 mm)
     category: display-touch
     interface: {type: qspi-plus-i2c, address: "0x5A", sda_pin: GPIO56, scl_pin: GPIO3, interrupt_gpio: 6}
     source_ids: [source-esp-mosaico-v1-2-official]

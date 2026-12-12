@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "kind": "mechanical-profile",
+  "board_id": "esp-mosaico-v1-2",
+  "name": "乐鑫 ESP-Mosaico CoreBoard V1.2",
+  "revision": "V1.2 official enclosure STL (MakerWorld #3323223 / #3716860) + AMOLED H0216F002AMT004-1 V1 datasheet",
+  "units": "mm",
+  "coordinate_system": {
+    "origin": "enclosed unit center (with official enclosure)",
+    "x_positive": "right (toward right 2x10P expansion slot H1)",
+    "y_positive": "top edge (toward USB-C, POWER, BOOT/AI buttons, Charge LED & Mic)"
+  },
+  "outline": {
+    "shape": "rounded-square-enclosure",
+    "width": 44.9,
+    "depth": 44.9,
+    "overall_thickness": 11.1,
+    "corner_radius": 1.54,
+    "resin_measured_width": 45.19,
+    "resin_measured_depth": 45.19,
+    "resin_measured_thickness": 11.48,
+    "recommended_pocket": [45.8, 45.8],
+    "recommended_pocket_corner_radius": 2.0,
+    "note": "Official STL measures 44.90 x 44.90 x 11.10 mm; shipped resin-printed V1.2 enclosures measure ~45.19 x 45.19 x 11.48 mm. Use a 45.80 x 45.80 mm cradle pocket with compliant ribs."
+  },
+  "display": {
+    "diagonal_inch": 2.16,
+    "panel_type": "LTPS-AMOLED",
+    "resolution": [480, 480],
+    "driver_ic": "CO5300",
+    "touch_ic": "CST9220",
+    "luminance_cd_m2": 700,
+    "contrast_ratio": "50000:1",
+    "active_area": [38.39, 38.39],
+    "tp_viewing_area": [38.99, 38.99],
+    "cover_glass_outline": [43.3, 43.3, 0.7],
+    "module_outline": [40.29, 41.09, 0.8],
+    "enclosure_front_window": [41.8, 41.8],
+    "recommended_optical_opening": [40.4, 40.4]
+  },
+  "mounting": {
+    "method": "magnetic-dock-or-edge-cradle",
+    "holes": [],
+    "rear_magnets": {
+      "count": 2,
+      "x_offset": 18.92,
+      "y_offset": 0.0,
+      "official_slot_size": [4.0, 10.0],
+      "recommended_pocket": [5.2, 10.4, 3.0],
+      "note": "Official battery base centers two 4 x 10 mm magnets at X = +/-18.92 mm along the left and right edges."
+    },
+    "note": "No open through-hole mounting pattern is exposed on the assembled enclosure. Retain via edge cradle or rear magnetic dock."
+  },
+  "keepouts": [
+    {
+      "id": "front-amoled-touch-window",
+      "face": "+z",
+      "opening": [40.4, 40.4],
+      "status": "keep_visible"
+    },
+    {
+      "id": "usb-c-power-boot-edge",
+      "edge": "+y",
+      "usb_c_x_span": [-9.12, 9.12],
+      "usb_c_z_from_back": [1.23, 5.74],
+      "buttons_and_usb_total_span": 37.0,
+      "recommended_arch_width": 38.0,
+      "charge_led_mic_z_from_back": [6.01, 8.44],
+      "status": "keep_accessible"
+    },
+    {
+      "id": "speaker-grille",
+      "edge": "-y",
+      "x_span": [-10.5, 10.5],
+      "z_from_back": [4.5, 6.0],
+      "recommended_slot": [20.0, 2.6],
+      "status": "keep_unobstructed"
+    },
+    {
+      "id": "left-expansion-header-h2",
+      "edge": "-x",
+      "header": "2x10P 2.54mm pitch",
+      "pin_span": 25.4,
+      "rows_z_from_back": [2.23, 4.77],
+      "status": "keep_accessible_if_expanded"
+    },
+    {
+      "id": "right-expansion-header-h1",
+      "edge": "+x",
+      "header": "2x10P 2.54mm pitch",
+      "pin_span": 25.4,
+      "rows_z_from_back": [2.23, 4.77],
+      "status": "keep_accessible_if_expanded"
+    },
+    {
+      "id": "rear-expansion-pads",
+      "face": "-z",
+      "pins": 7,
+      "pitch": 2.54,
+      "y_offset_from_center": 15.3,
+      "status": "keep_clear_of_shorts"
+    }
+  ],
+  "source_ids": [
+    "esp-mosaico-official-enclosure-stl",
+    "esp-mosaico-official-battery-base-stl",
+    "esp-mosaico-amoled-h0216f002-datasheet"
+  ],
+  "verification": {
+    "source_reviewed": "official_enclosure_stl_and_display_datasheet",
+    "physical_fit": "unverified"
+  }
+}

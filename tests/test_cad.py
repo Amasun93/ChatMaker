@@ -53,6 +53,7 @@ class ChatCadAlphaTests(unittest.TestCase):
             {
                 "arduino-nano-classic",
                 "arduino-uno-r3",
+                "esp-mosaico-v1-2",
                 "esp32-devkit-v1",
                 "idmc-0001-starcore-v4-2-2",
                 "microbit-v2",
@@ -62,6 +63,22 @@ class ChatCadAlphaTests(unittest.TestCase):
             },
         )
         self.assertTrue(all(item["physical_fit"] == "unverified" for item in result["profiles"]))
+
+    def test_esp_mosaico_mechanical_profile_records_display_and_enclosure_specs(self):
+        result = generator.execute_request(
+            {
+                "action": "profile",
+                "board_id": "esp-mosaico-v1-2",
+            }
+        )
+
+        self.assertTrue(result["success"], result)
+        profile = result["profile"]
+        self.assertEqual(profile["outline"]["width"], 44.9)
+        self.assertEqual(profile["outline"]["depth"], 44.9)
+        self.assertEqual(profile["display"]["active_area"], [38.39, 38.39])
+        self.assertEqual(profile["display"]["luminance_cd_m2"], 700)
+        self.assertEqual(profile["verification"]["physical_fit"], "unverified")
 
     def test_uno_project_generates_editable_files_and_preview_lab(self):
         with tempfile.TemporaryDirectory() as directory:

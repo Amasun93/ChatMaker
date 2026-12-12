@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-08-26",
+  "updated_at": "2026-12-12",
   "policy": "Publish normalized mechanical facts and provenance only. Keep proprietary manufacturing files private.",
   "sources": [
     {
@@ -85,6 +85,32 @@
       "url": "https://github.com/Amasun93/ChatMaker/tree/main/knowledge/mechanical/components",
       "artifact_sha256": "68553ec917d9aead498618db1da4189a8d697e707630c733437dfaddac594620",
       "evidence_level": "sanitized_internal_source"
+    },
+    {
+      "id": "esp-mosaico-official-enclosure-stl",
+      "title": "Espressif ESP-Mosaico official enclosure STL (MakerWorld #3323223)",
+      "url": "https://makerworld.com/zh/@ESP_MOSAICO",
+      "context_url": "https://github.com/proyecto26/MosaicoChan/blob/main/case/third_party/esp-mosaico/esp-mosaico_enclosure.stl",
+      "artifact_size": 3860884,
+      "artifact_sha256": "3764037576f08c795c2df9e77c706ef695194a006a3029c2b605b8bddc9ca2b5",
+      "evidence_level": "official_enclosure_stl"
+    },
+    {
+      "id": "esp-mosaico-official-battery-base-stl",
+      "title": "Espressif ESP-Mosaico official battery base STL (MakerWorld #3716860)",
+      "url": "https://makerworld.com/en/models/3716860-esp-mosaico-battery-base-module",
+      "context_url": "https://github.com/proyecto26/MosaicoChan/blob/main/case/third_party/esp-mosaico/esp-mosaico_battery_base.stl",
+      "artifact_size": 4669634,
+      "artifact_sha256": "5e24014c28afeb57c02d4bcd1723cc91cd53bb5c98bfc59f0407671a197a21e2",
+      "evidence_level": "official_enclosure_stl"
+    },
+    {
+      "id": "esp-mosaico-amoled-h0216f002-datasheet",
+      "title": "2.16-inch 480x480 QSPI/MIPI AMOLED Datasheet (H0216F002AMT004-1 V1)",
+      "url": "https://dl.espressif.com/AE/H0216F002AMT004-1%20V1%E8%A7%84%E6%A0%BC%E4%B9%A62.16%E5%AF%B8%20480X480%20QSPI%20MIPI%20%20AMOLED.pdf",
+      "artifact_size": 1765331,
+      "artifact_sha256": "1742d661a6ec37b16bda96bb1f5baf2ffd010a1efa46d13d5b983fb9fc0d3a60",
+      "evidence_level": "official_display_datasheet"
     }
   ]
 }
