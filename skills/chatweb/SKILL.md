@@ -38,6 +38,7 @@ ChatWeb is an internal specialist under the ChatMaker parent entry. Keep this Sk
 
 ## Create a mini game
 
+- **Knowledge / subject-rule / Study Buddy games**: Delegate requests that turn a subject concept or scientific rule into a playable multi-mechanic learning game directly to `$chatgame` (`chatmaker-game`), which enforces the 6-gate anti-quiz critic and six playable chassis.
 - For the game animation example, open [Switchback Rally / 赤线拉力](assets/switchback-rally.html). The road surface, lap position and steering drive the car, its roll and the four camera views. Read [pixel-depth.md](references/pixel-depth.md) for the rendering walkthrough.
 - Use `kind="mini-game"` and read [game-creation-guide.md](references/game-creation-guide.md).
 - Ask at most two questions that reveal the desired player feeling, repeated player action, and win or ending condition. Do not begin with engine or genre jargon.

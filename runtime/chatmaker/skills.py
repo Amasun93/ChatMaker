@@ -37,6 +37,7 @@ def validate_skill_directory(skill_dir: Path) -> list[str]:
     requires_ui_metadata = skill_dir.name == "chatmaker" or skill_dir.name not in {
         "chatduino",
         "chatweb",
+        "chatgame",
         "chatcad",
         "chatsim",
         "chatpcb",

@@ -283,7 +283,7 @@ class CleanCoreIntegrationTests(unittest.TestCase):
 
             self.assertEqual(
                 {path.name for path in (core / "skills").iterdir() if path.is_dir()},
-                {"chatmaker", "chatduino", "chatweb", "chatcad", "chatsim", "chatpcb", "chatmini"},
+                {"chatmaker", "chatduino", "chatweb", "chatgame", "chatcad", "chatsim", "chatpcb", "chatmini"},
             )
             self.assertFalse(any((core / "knowledge").rglob("*.md")))
             for excluded in (
@@ -372,7 +372,7 @@ class CleanCoreIntegrationTests(unittest.TestCase):
             self.assertEqual(doctor["packs"]["knowledge_indexes"], doctor["packs"]["counts"]["board"])
             self.assertEqual(
                 set(doctor["skills"]["results"]),
-                {"chatmaker", "chatduino", "chatweb", "chatcad", "chatsim", "chatpcb", "chatmini"},
+                {"chatmaker", "chatduino", "chatweb", "chatgame", "chatcad", "chatsim", "chatpcb", "chatmini"},
             )
 
             catalog = json.loads(

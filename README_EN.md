@@ -8,7 +8,7 @@
 
 ChatMaker helps teachers, students, and hackathon participants move from a clear request or a rough idea to an implemented and verified project. The user chooses the direction and judges the visible result. ChatMaker handles concept development, professional implementation, tools, and evidence.
 
-ChatMaker is the only user entry. ChatDuino, ChatWeb, ChatCAD, ChatSim, ChatPCB, and ChatMini remain separately maintained internal specialists invoked by ChatMaker.
+ChatMaker is the only user entry. ChatDuino, ChatWeb, ChatGame, ChatCAD, ChatSim, ChatPCB, and ChatMini remain separately maintained internal specialists invoked by ChatMaker.
 
 Install the current Beta from GitHub `main` through the host's native GitHub Skill flow, then: "Use $chatmaker as the only user entry." Ordinary installation does not scan Codex/WorkBuddy or install a separate tool service. Source developers who need local CLIs may run `python -m pip install -e .` followed by `chatmaker-install local`.
 
@@ -27,7 +27,8 @@ On Windows x64 and supported Macs, `chatmaker-hardware` prepares, builds and upl
 ```text
 ChatMaker
 ├─ ChatDuino   hardware, wiring, firmware, compile, upload, serial
-├─ ChatWeb     front-end creation, classroom tools, device UI, browser checks
+├─ ChatWeb     front-end creation, classroom tools, device UI, craft micro-primitives & browser checks
+├─ ChatGame    knowledge-to-mechanic game specialist: 6 discipline chassis, 4 offline Canvas+Audio style packs & telemetry
 ├─ ChatCAD     parameterized 2D/3D fabrication design and preview
 ├─ ChatSim     browser simulation and starter component gallery
 ├─ ChatPCB     zero-install PCB planning, independent fab audit & safe order gate
@@ -36,8 +37,9 @@ ChatMaker
 
 - **ChatMaker** adapts to how clear the user's idea is and routes the project.
 - **ChatDuino** turns effects into safe wiring, complete firmware, compilation, upload, and physical checks.
-- **ChatWeb** proposes two or three curated visual directions and builds classroom tools, creative interactions, and hardware interfaces.
+- **ChatWeb** applies curated Design DNAs (`apple`, `linear`, `raycast`, `stripe`, `airbnb`, `oura`) and zero-CDN micro-interaction primitives (`craft_kit`) to build classroom tools, creative interactions, and hardware consoles.
   Its game animation example is [Switchback Rally](skills/chatweb/assets/switchback-rally.html), an offline time trial with surface-triggered boosts, jumps and sector cameras. The [Waveshare V2 edition](examples/chatduino/waveshare-s3/v2-switchback-rally/v2-switchback-rally.ino) uses tilt steering.
+- **ChatGame** turns scientific rules and subject topics into real playable browser games across 6 mechanics chassis and 4 procedural Canvas+WebAudio style packs—enforcing a 6-gate anti-quiz critic and emitting Study Buddy telemetry (`chatgame:telemetry`).
 - **ChatCAD** creates adjustable laser-cut drawings and 3D-printable models from trusted mechanical facts.
 - **ChatMini** builds zero-build native WeChat Mini Programs for phone sensors (accelerometer, compass, camera/QR, GPS, NFC, haptics) and BLE hardware control via Nordic UART Service, prompting before installing WeChat DevTools. See [ESP32 BLE Sensor Hub](examples/chatmini/esp32-ble-sensor-hub/README.md).
 

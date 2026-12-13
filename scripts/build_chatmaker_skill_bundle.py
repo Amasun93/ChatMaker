@@ -16,7 +16,7 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPECIALISTS = ("chatduino", "chatweb", "chatcad", "chatsim", "chatpcb", "chatmini")
+SPECIALISTS = ("chatduino", "chatweb", "chatgame", "chatcad", "chatsim", "chatpcb", "chatmini")
 
 
 def _sha256(path: Path) -> str:

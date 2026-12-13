@@ -44,6 +44,11 @@ def _has_mini_intent(request: dict[str, Any]) -> bool:
     return isinstance(mini, dict) and any(mini.values())
 
 
+def _has_game_intent(request: dict[str, Any]) -> bool:
+    game = request.get("game")
+    return isinstance(game, dict) and any(game.values())
+
+
 def _is_nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -148,10 +153,11 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
     has_hardware = _has_hardware_intent(request)
     has_web = _has_web_intent(request)
     has_mini = _has_mini_intent(request)
+    has_game = _has_game_intent(request)
     has_cad = _has_cad_intent(request)
     has_pcb = _has_pcb_intent(request)
 
-    if has_hardware and (has_web or has_mini):
+    if has_hardware and (has_web or has_mini or has_game):
         contract = request.get("communication_contract")
         requirements: list[str] = []
         if not _has_contract_transport(contract):
@@ -166,6 +172,8 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             evidence_boundaries["page_rendering_is_web_only"] = True
         if has_mini:
             evidence_boundaries["miniprogram_code_is_software_only"] = True
+        if has_game:
+            evidence_boundaries["game_rendering_is_browser_only"] = True
         result = {
             "success": success,
             "route": "combined",
@@ -173,6 +181,7 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             "stage": "routed" if success else "planning",
             "specialists": ["chatduino"]
             + (["chatweb"] if has_web else [])
+            + (["chatgame"] if has_game else [])
             + (["chatmini"] if has_mini else [])
             + (["chatcad"] if has_cad else [])
             + (["chatpcb"] if has_pcb else []),
@@ -183,7 +192,7 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             result["missing"] = requirements
         return result
 
-    if has_pcb and (has_hardware or has_web or has_mini or has_cad):
+    if has_pcb and (has_hardware or has_web or has_mini or has_game or has_cad):
         return {
             "success": True,
             "route": "combined",
@@ -191,6 +200,7 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             "stage": "routed",
             "specialists": (["chatduino"] if has_hardware else [])
             + (["chatweb"] if has_web else [])
+            + (["chatgame"] if has_game else [])
             + (["chatmini"] if has_mini else [])
             + (["chatcad"] if has_cad else [])
             + ["chatpcb"],
@@ -201,7 +211,7 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             },
         }
 
-    if has_cad and (has_hardware or has_web or has_mini):
+    if has_cad and (has_hardware or has_web or has_mini or has_game):
         return {
             "success": True,
             "route": "combined",
@@ -209,6 +219,7 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             "stage": "routed",
             "specialists": (["chatduino"] if has_hardware else [])
             + (["chatweb"] if has_web else [])
+            + (["chatgame"] if has_game else [])
             + (["chatmini"] if has_mini else [])
             + ["chatcad"],
             "contract_requirements": [],
@@ -218,16 +229,31 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             },
         }
 
-    if has_mini and has_web:
+    if has_mini and (has_web or has_game):
         return {
             "success": True,
             "route": "combined",
             "status": "ready",
             "stage": "routed",
-            "specialists": ["chatweb", "chatmini"],
+            "specialists": (["chatweb"] if has_web else [])
+            + (["chatgame"] if has_game else [])
+            + ["chatmini"],
             "contract_requirements": [],
             "evidence_boundaries": {
                 "miniprogram_code_is_software_only": True,
+            },
+        }
+
+    if has_game and has_web:
+        return {
+            "success": True,
+            "route": "combined",
+            "status": "ready",
+            "stage": "routed",
+            "specialists": ["chatweb", "chatgame"],
+            "contract_requirements": [],
+            "evidence_boundaries": {
+                "game_rendering_is_browser_only": True,
             },
         }
 
@@ -276,6 +302,20 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             "stage": "routed",
             "specialists": ["chatweb"],
             "contract_requirements": [],
+        }
+
+    if has_game:
+        return {
+            "success": True,
+            "route": "game",
+            "status": "ready",
+            "stage": "routed",
+            "specialists": ["chatgame"],
+            "contract_requirements": [],
+            "evidence_boundaries": {
+                "game_rendering_is_browser_only": True,
+                "learning_mastery_requires_gameplay_evidence": True,
+            },
         }
 
     if has_cad:

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..cli_json import load_json_object
+from .craft_kit import dna_for_direction, render_craft_bundle
 from .directions import DesignDirection, suggest_directions
 from .game_templates import render_game
 from .premium_templates import render_mission_console, render_spatial_glass
@@ -91,45 +92,48 @@ def _render(request: WebProjectRequest, direction: DesignDirection) -> str:
       window.setTimeout(()=>{card.dataset.state='ready';},360);"""
     )
     paper, ink, accent, glow = direction.palette
+    dna = dna_for_direction(direction.id)
+    craft_css, _ = render_craft_bundle(dna=dna.id)
     return f'''<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-dna="{dna.id}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <style>
+{craft_css}
     :root {{ --paper:{paper}; --ink:{ink}; --accent:{accent}; --glow:{glow}; }}
     * {{ box-sizing:border-box; }}
-    body {{ margin:0; min-height:100vh; color:var(--ink); background:
-      radial-gradient(circle at 14% 8%, color-mix(in srgb,var(--glow) 42%,transparent), transparent 28rem),
-      repeating-linear-gradient(104deg,transparent 0 19px,color-mix(in srgb,var(--ink) 4%,transparent) 20px),var(--paper);
-      font-family:"Avenir Next","Trebuchet MS",sans-serif; }}
+    body {{ margin:0; min-height:100vh; color:var(--dna-ink, var(--ink)); background:
+      radial-gradient(circle at 14% 8%, color-mix(in srgb,var(--glow) 34%,transparent), transparent 28rem),
+      var(--dna-bg, var(--paper));
+      font-family:"Avenir Next","PingFang SC",system-ui,sans-serif; }}
     main {{ width:min(1080px,100%); min-height:100vh; margin:auto; padding:clamp(22px,5vw,72px); display:grid;
       grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr); gap:clamp(28px,6vw,88px); align-items:center; }}
-    .eyebrow {{ display:inline-flex; align-items:center; gap:10px; font-size:.78rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }}
-    .eyebrow::before {{ content:""; width:34px; height:4px; background:var(--accent); transform:rotate(-4deg); }}
+    .eyebrow {{ display:inline-flex; align-items:center; gap:10px; font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }}
+    .eyebrow::before {{ content:""; width:34px; height:4px; background:var(--dna-accent, var(--accent)); transform:rotate(-4deg); }}
     h1 {{ max-width:9ch; margin:.35em 0 .28em; font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
       font-size:clamp(3.4rem,10vw,8.8rem); line-height:.82; letter-spacing:-.065em; text-wrap:balance; }}
     .prompt {{ max-width:34rem; font-size:clamp(1.15rem,2.2vw,1.65rem); line-height:1.45; }}
-    .card {{ position:relative; padding:clamp(24px,4vw,44px); border:2px solid var(--ink); border-radius:30px 8px 30px 8px;
-      background:color-mix(in srgb,var(--paper) 82%,white); box-shadow:14px 16px 0 var(--ink); transform:rotate(1.2deg); }}
-    .count {{ display:block; font-family:"Iowan Old Style",Georgia,serif; font-size:clamp(5rem,15vw,9rem); line-height:.82; color:var(--accent); }}
-    .caption {{ margin:12px 0 24px; font-weight:800; }}
-    button {{ width:100%; min-height:56px; padding:14px 18px; border:2px solid var(--ink); border-radius:999px; color:var(--paper);
-      background:var(--ink); font:inherit; font-weight:900; cursor:pointer; box-shadow:0 7px 0 var(--accent); transition:transform .16s,box-shadow .16s; }}
-    button:hover {{ transform:translateY(-2px); box-shadow:0 9px 0 var(--accent); }}
-    button:active {{ transform:translateY(5px); box-shadow:0 2px 0 var(--accent); }}
+    .card {{ position:relative; padding:clamp(24px,4vw,44px); border:1px solid var(--dna-border, var(--ink)); border-radius:var(--dna-radius, 20px);
+      background:var(--dna-surface, color-mix(in srgb,var(--paper) 82%,white)); box-shadow:var(--dna-shadow, 0 16px 32px rgba(0,0,0,.14)); }}
+    .count {{ display:block; font-family:"Iowan Old Style",Georgia,serif; font-size:clamp(5rem,15vw,9rem); line-height:.82; color:var(--dna-accent, var(--accent)); font-variant-numeric:tabular-nums; }}
+    .caption {{ margin:12px 0 24px; font-weight:700; }}
+    button {{ width:100%; min-height:56px; padding:14px 18px; border:1px solid var(--dna-accent, var(--ink)); border-radius:999px; color:var(--dna-accent-ink, var(--paper));
+      background:var(--dna-accent, var(--ink)); font:inherit; font-weight:700; cursor:pointer; box-shadow:0 7px 0 color-mix(in srgb,var(--dna-accent, var(--accent)) 65%, black); transition:transform .16s var(--craft-ease-out),box-shadow .16s var(--craft-ease-out); }}
+    @media (hover: hover) and (pointer: fine) {{ button:hover {{ transform:translateY(-2px); box-shadow:0 9px 0 color-mix(in srgb,var(--dna-accent, var(--accent)) 65%, black); }} }}
+    button:active {{ transform:scale(.97); box-shadow:0 2px 0 color-mix(in srgb,var(--dna-accent, var(--accent)) 65%, black); }}
     button:focus-visible {{ outline:4px solid var(--glow); outline-offset:5px; }}
-    .status {{ min-height:1.5em; margin:22px 0 0; font-weight:750; }}
-    .note {{ grid-column:1/-1; margin:0; padding-top:20px; border-top:1px solid color-mix(in srgb,var(--ink) 28%,transparent); font-size:.86rem; }}
-    [data-state="active"] .count {{ animation:stamp .34s ease-out; }}
-    @keyframes stamp {{ 45% {{ transform:scale(1.12) rotate(-3deg); }} }}
-    @media (max-width:720px) {{ main {{ grid-template-columns:1fr; align-content:center; }} h1 {{ font-size:clamp(3.7rem,20vw,6.3rem); }} .card {{ transform:none; }} }}
+    .status {{ min-height:1.5em; margin:22px 0 0; font-weight:700; }}
+    .note {{ grid-column:1/-1; margin:0; padding-top:20px; border-top:1px solid var(--dna-border, color-mix(in srgb,var(--ink) 28%,transparent)); font-size:.86rem; }}
+    [data-state="active"] .count {{ animation:stamp .34s var(--craft-ease-out); }}
+    @keyframes stamp {{ 45% {{ transform:scale(1.08); }} }}
+    @media (max-width:720px) {{ main {{ grid-template-columns:1fr; align-content:center; }} h1 {{ font-size:clamp(3.7rem,20vw,6.3rem); }} }}
     @media (prefers-reduced-motion:reduce) {{ *,*::before,*::after {{ animation:none!important; transition:none!important; }} }}
   </style>
 </head>
 <body>
-  <main>
+  <main data-dna="{dna.id}">
     <section>
       <span class="eyebrow">ChatWeb · {html.escape(direction.name)}</span>
       <h1>{title}</h1>
