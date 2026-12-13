@@ -64,6 +64,7 @@ EXPECTED_COMMANDS = {
     "chatmaker-knowledge",
     "chatmaker-feedback",
     "chatmaker-cad",
+    "chatmaker-pcb",
 }
 
 
@@ -280,7 +281,7 @@ class CleanCoreIntegrationTests(unittest.TestCase):
 
             self.assertEqual(
                 {path.name for path in (core / "skills").iterdir() if path.is_dir()},
-                {"chatmaker", "chatduino", "chatweb", "chatcad", "chatsim"},
+                {"chatmaker", "chatduino", "chatweb", "chatcad", "chatsim", "chatpcb"},
             )
             self.assertFalse(any((core / "knowledge").rglob("*.md")))
             for excluded in (
@@ -369,7 +370,7 @@ class CleanCoreIntegrationTests(unittest.TestCase):
             self.assertEqual(doctor["packs"]["knowledge_indexes"], doctor["packs"]["counts"]["board"])
             self.assertEqual(
                 set(doctor["skills"]["results"]),
-                {"chatmaker", "chatduino", "chatweb", "chatcad", "chatsim"},
+                {"chatmaker", "chatduino", "chatweb", "chatcad", "chatsim", "chatpcb"},
             )
 
             catalog = json.loads(

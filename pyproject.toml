@@ -48,6 +48,7 @@ chatmaker-pack = "chatmaker.pack_cli:main"
 chatmaker-knowledge = "chatmaker.knowledge:main"
 chatmaker-feedback = "chatmaker.feedback:main"
 chatmaker-cad = "chatmaker.cad.generator:main"
+chatmaker-pcb = "chatmaker.pcb.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "runtime"}

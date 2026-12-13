@@ -125,3 +125,14 @@ ChatMaker（唯一入口）
    - 选项 B：先做 **「独立 Type-C 供电 + 传感器/LED 小功能板」**（适合高中/创客/赛队直接体验 SMT 贴片）。
 2. **第三方软件引导方式**：用户回答“需要安装嘉立创 EDA 专业版”后，第一版先走 **给官方下载链接 + 3 步安装指引**（最安全零权限坑），后续再考虑是否加 `winget`/脚本半自动辅助，是否认可？
 3. **本设计书是否现在就随 `ChatMaker` 仓库一起 `git commit` 并推送至 `Amasun93/ChatMaker` `main` 分支？**（待你审阅完再提交，或你拍板后我立刻推。）
+
+---
+
+## 8. Phase 1 落地补充（2026-12-13 已确认实施）
+
+1. **公私分离与可选外部高精度引擎接口**：`ChatPCB` 核心能力、`chatmaker-pcb` CLI（8 个动作）与三把独立验板/审板卡脚本全部开源纳入 `ChatMaker`；同时提供 `copilot-status` 与 `references/optional-copilot-engine.md`，支持通过环境变量 `CHATMAKER_PCB_COPILOT_CMD` / `CHATMAKER_PCB_COPILOT_CONFIG` 接入外部代理，不在开源仓库中写入任何个人路径或密钥。
+2. **四步安全下单前置门禁（`order-preflight`）**：
+   - 第 1 关：自动查嘉立创 EDA 专业版安装与版本（`>= 4.1.70`）；
+   - 第 2 关：自动查登录态与 `customerCode`（通过 `eda.sys_Environment.getUserInfo()`，且非纯离线模式）；
+   - 第 3 关：自动跑独立 `audit-gerber` / `audit-bom-cpl` 核验 10×10cm 免费券资格与扩展库换料费风险，并**诚实声明官方客户端 API 不开放账户余额与免费券余量查询**；
+   - 第 4 关：仅在用户明确授权（`order_confirmed=true`）后，才调官方 `getPcbOrderUrl()` / `getSmtComponentsOrderUrl()` 返回已填好资料的下单页链接，由用户在网页核对余额与优惠券后亲自支付。

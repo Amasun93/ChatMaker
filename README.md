@@ -10,7 +10,7 @@
 
 ChatMaker 是面向老师、学生和黑客松参与者的 AI 创作伙伴。用户说出想法、选择喜欢的方向并确认实际效果。ChatMaker 负责启发创意、设计方案、生成代码、调用工具和检查结果。
 
-ChatMaker 是唯一入口。ChatDuino、ChatWeb、ChatCAD 和 ChatSim 由它在内部调用并分别维护。
+ChatMaker 是唯一入口。ChatDuino、ChatWeb、ChatCAD、ChatSim 和 ChatPCB 由它在内部调用并分别维护。
 
 对话窗口就是创作环境。编译器、串口和浏览器在后台完成专业工作，学生可以直接让 ChatMaker 把程序下载到支持的板子上。
 
@@ -79,14 +79,15 @@ ChatMaker 补上四件事。
 | 渐进复杂度 | 小白默认看到最少选项，需要更多时才展开样式库和高级游乐场 |
 | 真实验证 | 分开报告资料核对、代码编译、固件烧录、串口或浏览器结果和实物效果 |
 
-## 四个创作伙伴
+## 五个创作伙伴
 
 ```text
 ChatMaker
 ├─ ChatDuino   硬件、接线、固件、编译、烧录、串口
 ├─ ChatWeb     前端创作、课堂工具、设备界面、浏览器验证
 ├─ ChatCAD     参数建模、二维图纸、三维模型、预览与导出
-└─ ChatSim     Arduino、ESP32、星核板的浏览器仿真和元件目录
+├─ ChatSim     Arduino、ESP32、星核板的浏览器仿真和元件目录
+└─ ChatPCB     电路规划、立创选料、独立验板与安全打样前置门禁
 ```
 
 ### ChatMaker

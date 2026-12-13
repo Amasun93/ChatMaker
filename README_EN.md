@@ -8,7 +8,7 @@
 
 ChatMaker helps teachers, students, and hackathon participants move from a clear request or a rough idea to an implemented and verified project. The user chooses the direction and judges the visible result. ChatMaker handles concept development, professional implementation, tools, and evidence.
 
-ChatMaker is the only user entry. ChatDuino, ChatWeb, and ChatCAD remain separately maintained internal specialists invoked by ChatMaker.
+ChatMaker is the only user entry. ChatDuino, ChatWeb, ChatCAD, ChatSim, and ChatPCB remain separately maintained internal specialists invoked by ChatMaker.
 
 Install the current Beta from GitHub `main` through the host's native GitHub Skill flow, then: "Use $chatmaker as the only user entry." Ordinary installation does not scan Codex/WorkBuddy or install a separate tool service. Source developers who need local CLIs may run `python -m pip install -e .` followed by `chatmaker-install local`.
 
@@ -28,7 +28,9 @@ On Windows x64 and supported Macs, `chatmaker-hardware` prepares, builds and upl
 ChatMaker
 ├─ ChatDuino   hardware, wiring, firmware, compile, upload, serial
 ├─ ChatWeb     front-end creation, classroom tools, device UI, browser checks
-└─ ChatCAD     parameterized 2D/3D fabrication design and preview
+├─ ChatCAD     parameterized 2D/3D fabrication design and preview
+├─ ChatSim     browser simulation and starter component gallery
+└─ ChatPCB     zero-install PCB planning, independent fab audit & safe order gate
 ```
 
 - **ChatMaker** adapts to how clear the user's idea is and routes the project.
