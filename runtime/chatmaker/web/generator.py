@@ -10,6 +10,7 @@ from typing import Any
 from .directions import DesignDirection, suggest_directions
 from .game_templates import render_game
 from .premium_templates import render_mission_console, render_spatial_glass
+from .verifier import verify_web_project
 
 
 @dataclass(frozen=True)
@@ -155,21 +156,43 @@ def _render(request: WebProjectRequest, direction: DesignDirection) -> str:
 '''
 
 
-def generate_single_file(request: WebProjectRequest, output: Path) -> GeneratedWebProject:
+def generate_single_file(
+    request: WebProjectRequest,
+    output: Path,
+    *,
+    verify: bool = False,
+    run_headless: bool = True,
+) -> GeneratedWebProject:
     direction = _direction_for(request)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(_render(request, direction), encoding="utf-8")
+    evidence: dict[str, str] = {
+        "generated": "verified",
+        "browser_interaction": "unverified",
+        "hardware_connectivity": (
+            "unverified" if request.kind == "hardware-interface" else "not_applicable"
+        ),
+    }
+    if verify:
+        report = verify_web_project(
+            output,
+            kind=request.kind,
+            prompt=request.prompt,
+            run_headless=run_headless,
+        )
+        evidence.update(
+            {
+                "static_contract": str(report["static_contract"]),
+                "anti_quiz_framing": str(report["anti_quiz_framing"]),
+                "browser_interaction": str(report["browser_interaction"]),
+                "headless_reason": str(report["headless_reason"]),
+            }
+        )
     return GeneratedWebProject(
         path=output,
         direction_id=direction.id,
-        evidence={
-            "generated": "verified",
-            "browser_interaction": "unverified",
-            "hardware_connectivity": (
-                "unverified" if request.kind == "hardware-interface" else "not_applicable"
-            ),
-        },
+        evidence=evidence,
     )
 
 

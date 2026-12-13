@@ -9,8 +9,47 @@
   const pot = document.querySelector("#pot");
   const lamp = document.querySelector("#lamp");
   const resistor = document.querySelector("#resistor");
+  const faultSelect = document.querySelector("#fault-select");
+  const faultNote = document.querySelector("#fault-note");
+  const boundaryEl = document.querySelector("[data-chatsim-boundary]");
   const firmware = Uint8Array.from(atob(document.querySelector("#program").textContent), char => char.charCodeAt(0));
   const pins = config.pins;
+  const esp = config.mode === "program-logic";
+  const boardFamily = esp ? "esp32" : "uno-r3";
+  let activeFault = "normal";
+  let lastDuty = 0;
+
+  const FAULT_CATALOG = [
+    {
+      id: "normal",
+      label: "正常接线（对照基准）",
+      cause: "当前为正常接线。切到常见错线可观察真实因果故障。",
+      hazardous: false,
+    },
+    {
+      id: "floating-gnd",
+      label: "漏接公共 GND（参考地悬空）",
+      cause: "故障现象：旋钮失效且 LED 不亮——原因：漏接公共 GND，电位器分压缺少参考地，LED 回路无法回流。",
+      hazardous: false,
+    },
+    {
+      id: "missing-resistor",
+      label: "漏串 330 Ω 限流电阻（过流风险）",
+      cause: "危险故障：漏接 330 Ω 限流电阻！IO 引脚直推 LED 会引起过流烧坏灯珠或 IO 口，仿真已触发保护阻断。",
+      hazardous: true,
+    },
+    esp ? {
+      id: "adc-5v-overvoltage",
+      label: "旋钮供电误接 VIN/5V（灌入 3.3V GPIO34）",
+      cause: "危险故障：ESP32 GPIO 耐压仅 3.3V！旋钮接 5V 在拧过约 66% 后会向 GPIO34 灌入超压信号，导致读数饱和失真且有击穿风险。",
+      hazardous: true,
+    } : {
+      id: "wrong-pwm-pin",
+      label: "LED 误接普通脚 D4（代码输出 PWM D3）",
+      cause: "故障现象：拧旋钮 LED 始终不亮——原因：程序从带 ~ 的 PWM 脚 D3 输出调光脉冲，但 LED 误接在 D4。",
+      hazardous: false,
+    },
+  ];
   const wires = [
     [board, pins.supply, pot, "VCC", config.supply + " → 旋钮一侧", "#c1543c"],
     [board, pins.ground, pot, "GND", "GND → 旋钮另一侧", "#374b54"],
@@ -48,6 +87,12 @@
     for (const [index, [part, pin, device, terminal, , color]] of wires.entries()) {
       const a = endpoint(part, pin);
       const b = endpoint(device, terminal);
+      const isGroundFault = activeFault === "floating-gnd" && terminal === "GND";
+      const isResFault = activeFault === "missing-resistor" && (part === resistor || device === resistor);
+      const isPinFault = (activeFault === "wrong-pwm-pin" && part === board && pin === pins.output)
+        || (activeFault === "adc-5v-overvoltage" && part === board && pin === pins.supply);
+      const broken = isGroundFault || isResFault || isPinFault;
+      context.save();
       context.beginPath();
       context.moveTo(a.x, a.y);
       for (const [x, y] of path[index](a, b)) context.lineTo(x, y);
@@ -56,26 +101,61 @@
       context.strokeStyle = "#fff";
       context.lineWidth = 6;
       context.stroke();
-      context.strokeStyle = color;
+      context.strokeStyle = broken ? "#c0392b" : color;
       context.lineWidth = 3.2;
+      if (broken) context.setLineDash([6, 5]);
       context.stroke();
+      context.restore();
       for (const { x, y } of [a, b]) {
         context.beginPath();
         context.arc(x, y, 4, 0, 2 * Math.PI);
-        context.fillStyle = color;
+        context.fillStyle = broken ? "#c0392b" : color;
         context.fill();
       }
     }
   }
 
+  function currentFaultMeta() {
+    return FAULT_CATALOG.find((item) => item.id === activeFault) || FAULT_CATALOG[0];
+  }
+
   function showDuty(duty) {
-    const percent = Math.round(duty * 100);
+    lastDuty = duty;
+    const meta = currentFaultMeta();
+    const hasFault = meta.id !== "normal";
+    let effectiveDuty = duty;
+    if (activeFault === "floating-gnd" || activeFault === "missing-resistor" || activeFault === "wrong-pwm-pin") {
+      effectiveDuty = 0;
+    } else if (activeFault === "adc-5v-overvoltage") {
+      const sliderVal = Number(slider.value);
+      const saturated = sliderVal > 66;
+      effectiveDuty = saturated ? 1 : duty;
+    }
+    const percent = Math.round(effectiveDuty * 100);
     lamp.value = percent > 0;
-    lamp.brightness = duty;
-    if (output.dataset.level !== String(percent)) {
+    lamp.brightness = effectiveDuty;
+    output.dataset.fault = hasFault ? "active" : "normal";
+    if (hasFault) {
+      output.dataset.level = "fault:" + meta.id + ":" + percent;
+      output.textContent = meta.cause + "（当前 LED 亮度 " + percent + "%）";
+    } else if (output.dataset.level !== String(percent)) {
       output.dataset.level = String(percent);
       output.textContent = "LED 亮度 " + percent + "%";
     }
+  }
+
+  function setFault(faultId) {
+    const valid = FAULT_CATALOG.some((item) => item.id === faultId);
+    activeFault = valid ? faultId : "normal";
+    const meta = currentFaultMeta();
+    if (faultSelect) faultSelect.value = meta.id;
+    if (faultNote) {
+      faultNote.textContent = meta.cause;
+      faultNote.dataset.fault = meta.id === "normal" ? "normal" : "active";
+    }
+    if (pot.isConnected) wireDiagram();
+    showDuty(lastDuty);
+    return meta;
   }
 
   function startAvr() {
@@ -145,6 +225,31 @@
       slider.addEventListener("input", update);
       update();
     }
+    for (const item of FAULT_CATALOG.slice(1)) {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = item.label;
+      faultSelect?.append(opt);
+    }
+    faultSelect?.addEventListener("change", () => setFault(faultSelect.value));
+    window.__CHATSIM_DIAG__ = {
+      boardFamily,
+      getFault: () => activeFault,
+      setFault,
+      listFaults: () => FAULT_CATALOG.slice(),
+      boundaryNote: boundaryEl?.textContent || "",
+      diagnose: () => {
+        const meta = currentFaultMeta();
+        return {
+          boardFamily,
+          fault: meta.id,
+          active: meta.id !== "normal",
+          cause: meta.cause,
+          hazardous: Boolean(meta.hazardous),
+          boundaryNote: boundaryEl?.textContent || "",
+        };
+      },
+    };
     slider.disabled = false;
   }
   ready().catch(() => { output.textContent = "实验未加载，请重新生成预览。"; });

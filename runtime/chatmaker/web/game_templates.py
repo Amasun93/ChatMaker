@@ -113,31 +113,61 @@ __GAME_SCRIPT__
 
 
 _REACTION_SCRIPT = r'''
-    let reactionTimer=0;
+    let reactionTimer=0,remaining=20,rngSeed=1;
+    function nextUnitRand(){ rngSeed=(rngSeed*1664525+1013904223)>>>0; return rngSeed/4294967296; }
     function placeTarget(target){
       const maxX=Math.max(12,stage.clientWidth-target.offsetWidth-12);
       const maxY=Math.max(12,stage.clientHeight-target.offsetHeight-12);
-      target.style.left=`${12+Math.random()*(maxX-12)}px`;
-      target.style.top=`${12+Math.random()*(maxY-12)}px`;
+      target.style.left=`${12+nextUnitRand()*(maxX-12)}px`;
+      target.style.top=`${12+nextUnitRand()*(maxY-12)}px`;
     }
-    start.addEventListener('click',()=>{
+    function applyHit(target){
+      if(stage.dataset.state!=='playing'&&stage.dataset.state!=='hit') return false;
+      score.value=String(Number(score.value)+1);
+      if(target) placeTarget(target);
+      status.textContent=`命中！当前 ${score.value} 分`;
+      stage.dataset.state='hit'; score.dataset.pop='true';
+      window.setTimeout(()=>{ if(stage.dataset.state==='hit') stage.dataset.state='playing'; score.dataset.pop='false'; },340);
+      return true;
+    }
+    function tickReaction(){
+      if(stage.dataset.state!=='playing'&&stage.dataset.state!=='hit') return false;
+      remaining=Math.max(0,remaining-1); timer.value=String(remaining);
+      if(remaining<=0) finish(`游戏结束，你获得了 ${score.value} 分。`);
+      return true;
+    }
+    function startReaction(seed=Date.now(),withInterval=true){
+      rngSeed=(Number(seed)||1)>>>0;
       resetShell(); stage.replaceChildren(); start.disabled=true; status.textContent='看到星星就点它！';
-      let remaining=20;
+      remaining=20;
       const target=document.createElement('button'); target.className='target'; target.type='button'; target.textContent='★'; target.setAttribute('aria-label','点击得分');
-      target.addEventListener('click',()=>{ score.value=String(Number(score.value)+1); placeTarget(target); status.textContent=`命中！当前 ${score.value} 分`;
-        stage.dataset.state='hit'; score.dataset.pop='true'; window.setTimeout(()=>{ if(stage.dataset.state==='hit') stage.dataset.state='playing'; score.dataset.pop='false'; },340); });
+      target.addEventListener('click',()=>applyHit(target));
       stage.append(target); placeTarget(target); timer.value=String(remaining);
-      reactionTimer=window.setInterval(()=>{ remaining-=1; timer.value=String(remaining); if(remaining<=0) finish(`游戏结束，你获得了 ${score.value} 分。`); },1000);
+      if(withInterval) reactionTimer=window.setInterval(tickReaction,1000);
       cleanup=()=>window.clearInterval(reactionTimer);
-    });
+    }
+    start.addEventListener('click',()=>startReaction(Date.now(),true));
+    window.__CM__={
+      gameId:'reaction-rush',
+      legalActions:()=>['hit','tick'],
+      status:()=>({phase:stage.dataset.state,score:Number(score.value),timer:timer.value}),
+      state:()=>({phase:stage.dataset.state,score:Number(score.value),remaining,seed:rngSeed}),
+      reset:(seed=1)=>{ startReaction(seed,false); return window.__CM__.status(); },
+      step:(action='hit')=>{
+        if(action==='hit') applyHit(stage.querySelector('.target'));
+        else if(action==='tick') tickReaction();
+        return window.__CM__.status();
+      },
+    };
 '''
 
 
 _DODGE_SCRIPT = r'''
     stage.innerHTML='<canvas width="720" height="420" aria-label="躲避收集游戏画布"></canvas><div class="touch-controls"><button id="left" type="button" aria-label="向左移动">←</button><button id="right" type="button" aria-label="向右移动">→</button></div>';
     const canvas=stage.querySelector('canvas'); const ctx=canvas.getContext('2d');
-    let raf=0,active=false,left=false,right=false,startedAt=0,lastDrop=0;
+    let raf=0,active=false,left=false,right=false,startedAt=0,lastDrop=0,remaining=20,rngSeed=1;
     const player={x:330,y:362,w:60,h:32}; let drops=[];
+    function nextDodgeRand(){ rngSeed=(rngSeed*1664525+1013904223)>>>0; return rngSeed/4294967296; }
     const key=(event,down)=>{ if(event.key==='ArrowLeft'||event.key==='a') left=down; if(event.key==='ArrowRight'||event.key==='d') right=down; };
     window.addEventListener('keydown',(event)=>key(event,true)); window.addEventListener('keyup',(event)=>key(event,false));
     for(const [id,setter] of [['left',(v)=>left=v],['right',(v)=>right=v]]){
@@ -145,16 +175,50 @@ _DODGE_SCRIPT = r'''
       control.addEventListener('pointerup',()=>setter(false)); control.addEventListener('pointercancel',()=>setter(false));
     }
     function hit(a,b){ return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y; }
-    function frame(now){
-      if(!active) return; const elapsed=(now-startedAt)/1000; const remaining=Math.max(0,20-Math.floor(elapsed)); timer.value=String(remaining);
-      if(left) player.x=Math.max(0,player.x-6); if(right) player.x=Math.min(canvas.width-player.w,player.x+6);
-      if(now-lastDrop>520){ const good=Math.random()>.32; drops.push({x:Math.random()*680,y:-24,w:32,h:32,good}); lastDrop=now; }
+    function drawScene(){
+      if(!ctx) return;
       ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle='__ACCENT__'; ctx.fillRect(player.x,player.y,player.w,player.h);
-      drops.forEach((drop)=>{ drop.y+=4.1; ctx.fillStyle=drop.good?'#ffd166':'#ef476f'; ctx.beginPath(); ctx.arc(drop.x+16,drop.y+16,16,0,Math.PI*2); ctx.fill(); });
-      drops=drops.filter((drop)=>{ if(hit(player,drop)){ score.value=String(Math.max(0,Number(score.value)+(drop.good?1:-1))); status.textContent=drop.good?'收集成功！':'碰到障碍，扣 1 分'; return false; } return drop.y<canvas.height+40; });
+      drops.forEach((drop)=>{ ctx.fillStyle=drop.good?'#ffd166':'#ef476f'; ctx.beginPath(); ctx.arc(drop.x+16,drop.y+16,16,0,Math.PI*2); ctx.fill(); });
+    }
+    function resolveCollision(good){
+      score.value=String(Math.max(0,Number(score.value)+(good?1:-1)));
+      status.textContent=good?'收集成功！':'碰到障碍，扣 1 分';
+    }
+    function frame(now){
+      if(!active) return; const elapsed=(now-startedAt)/1000; remaining=Math.max(0,20-Math.floor(elapsed)); timer.value=String(remaining);
+      if(left) player.x=Math.max(0,player.x-6); if(right) player.x=Math.min(canvas.width-player.w,player.x+6);
+      if(now-lastDrop>520){ const good=nextDodgeRand()>.32; drops.push({x:nextDodgeRand()*680,y:-24,w:32,h:32,good}); lastDrop=now; }
+      drops.forEach((drop)=>{ drop.y+=4.1; });
+      drawScene();
+      drops=drops.filter((drop)=>{ if(hit(player,drop)){ resolveCollision(drop.good); return false; } return drop.y<canvas.height+40; });
       if(elapsed>=20){ finish(`游戏结束，你获得了 ${score.value} 分。`); return; } raf=requestAnimationFrame(frame);
     }
-    start.addEventListener('click',()=>{ resetShell(); start.disabled=true; status.textContent='收集黄色星球，避开红色障碍。'; player.x=330; drops=[]; active=true; startedAt=performance.now(); lastDrop=0; timer.value='20'; raf=requestAnimationFrame(frame); cleanup=()=>{ active=false; cancelAnimationFrame(raf); left=false; right=false; }; });
+    function startDodge(seed=Date.now(),withRaf=true){
+      rngSeed=(Number(seed)||1)>>>0;
+      resetShell(); start.disabled=true; status.textContent='收集黄色星球，避开红色障碍。';
+      player.x=330; drops=[]; remaining=20; active=true; startedAt=performance.now(); lastDrop=0; timer.value='20';
+      drawScene();
+      if(withRaf) raf=requestAnimationFrame(frame);
+      cleanup=()=>{ active=false; cancelAnimationFrame(raf); left=false; right=false; };
+    }
+    start.addEventListener('click',()=>startDodge(Date.now(),true));
+    window.__CM__={
+      gameId:'dodge-collect',
+      legalActions:()=>['left','right','collect','obstacle','tick'],
+      status:()=>({phase:stage.dataset.state,score:Number(score.value),timer:timer.value}),
+      state:()=>({phase:stage.dataset.state,score:Number(score.value),playerX:player.x,remaining,active}),
+      reset:(seed=1)=>{ startDodge(seed,false); return window.__CM__.status(); },
+      step:(action='tick')=>{
+        if(!active) return window.__CM__.status();
+        if(action==='left') player.x=Math.max(0,player.x-18);
+        else if(action==='right') player.x=Math.min(canvas.width-player.w,player.x+18);
+        else if(action==='collect') resolveCollision(true);
+        else if(action==='obstacle') resolveCollision(false);
+        else if(action==='tick'){ remaining=Math.max(0,remaining-1); timer.value=String(remaining); if(remaining<=0) finish(`游戏结束，你获得了 ${score.value} 分。`); }
+        drawScene();
+        return window.__CM__.status();
+      },
+    };
 '''
 
 
@@ -176,13 +240,31 @@ _PUZZLE_SCRIPT = r'''
     }
     function selectPiece(piece){ selected=piece.dataset.piece; stage.querySelectorAll('.piece').forEach((item)=>item.setAttribute('aria-pressed',String(item===piece))); status.textContent='现在选择右边对应的位置。'; }
     function tryPlace(id,zone){
-      if(!id) return; if(id!==zone.dataset.zone){ status.textContent='还不匹配，换个位置试试看。'; return; }
-      const piece=stage.querySelector(`[data-piece="${id}"]`); if(piece.disabled) return;
+      if(!id||!zone) return false; if(id!==zone.dataset.zone){ status.textContent='还不匹配，换个位置试试看。'; return false; }
+      const piece=stage.querySelector(`[data-piece="${id}"]`); if(!piece||piece.disabled) return false;
       piece.disabled=true; piece.setAttribute('aria-pressed','false'); zone.dataset.filled='true'; zone.textContent=`✓ ${zone.textContent}`; selected=''; score.value=String(Number(score.value)+1);
       if(Number(score.value)===pairs.length) finish('游戏结束，所有物件都找到了正确位置！'); else status.textContent='放对了，继续完成剩下的物件。';
+      return true;
     }
-    start.addEventListener('click',()=>{ resetShell(); buildPuzzle(); timer.value='不限时'; status.textContent='拖动物件，或先点物件再点它应该去的位置。'; cleanup=()=>{}; });
+    function startPuzzle(){ resetShell(); buildPuzzle(); timer.value='不限时'; status.textContent='拖动物件，或先点物件再点它应该去的位置。'; cleanup=()=>{}; }
+    start.addEventListener('click',startPuzzle);
     buildPuzzle();
+    window.__CM__={
+      gameId:'drag-puzzle',
+      legalActions:()=>['place:sun','place:fish','place:seed','mismatch'],
+      status:()=>({phase:stage.dataset.state,score:Number(score.value),timer:timer.value}),
+      state:()=>({phase:stage.dataset.state,score:Number(score.value),placed:Array.from(stage.querySelectorAll('.zone[data-filled="true"]')).map((z)=>z.dataset.zone)}),
+      reset:()=>{ startPuzzle(); return window.__CM__.status(); },
+      step:(action='')=>{
+        if(action.startsWith('place:')){
+          const id=action.slice(6);
+          tryPlace(id,stage.querySelector(`[data-zone="${id}"]`));
+        } else if(action==='mismatch'){
+          tryPlace('sun',stage.querySelector('[data-zone="fish"]'));
+        }
+        return window.__CM__.status();
+      },
+    };
 '''
 
 

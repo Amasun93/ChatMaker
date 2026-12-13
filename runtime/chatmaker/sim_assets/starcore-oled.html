@@ -100,6 +100,9 @@
     background: #fff; color: #253c46; padding: 4px 7px; font: inherit; font-size: 13px;
   }
   .pin-select:focus-visible { outline: 2px solid #227597; outline-offset: 2px; }
+  .diag-note[data-fault="active"] { color: #8c2f1b; font-weight: 700; }
+  .status[data-fault="active"] { background: #fff4f1; color: #8c2f1b; font-weight: 700; }
+  .diag-boundary { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #e2e7e8; color: #52626c; font-size: 12px; line-height: 1.55; }
   @media (max-width: 760px) {
     .page { width: min(610px, calc(100% - 24px)); }
     main { padding-block: 18px; }
@@ -163,6 +166,16 @@
         <select id="pin-select" class="pin-select"><option value="">选一个丝印或引脚名</option></select>
         <p class="hint" id="pin-note" aria-live="polite">S 是信号，V 是供电，G 是地线。</p>
       </section>
+      <section class="diag-panel" aria-label="故障排查实验">
+        <h2>故障排查实验（错线对照）</h2>
+        <select id="fault-select" class="pin-select" data-chatsim-fault aria-label="选择星核板故障对照">
+          <option value="normal">正常接线（四芯 I²C 插紧）</option>
+          <option value="loose-gnd">四芯线 GND 接触不良（回路断路）</option>
+          <option value="swapped-sda-scl">手工接反 P19(SCL) 与 P20(SDA)</option>
+        </select>
+        <p class="hint diag-note" id="fault-note" aria-live="polite">当前为正常接线。切到常见错线可观察真实因果故障。</p>
+        <p class="hint diag-boundary" data-chatsim-boundary>仿真简化边界：忽略按键机械抖动与 I²C 上拉电阻阻值偏差引起的通信掉帧。</p>
+      </section>
     </aside>
   </div>
 </main>
@@ -174,6 +187,19 @@
   const wires = document.querySelector(".wires");
   const button = document.querySelector("#button-a");
   const status = document.querySelector("#status");
+  const faultSelect = document.querySelector("#fault-select");
+  const faultNote = document.querySelector("#fault-note");
+  const boundaryEl = document.querySelector("[data-chatsim-boundary]");
+  let activeFault = "normal";
+  let lastScale = 1;
+  const FAULT_CATALOG = [
+    { id: "normal", label: "正常接线（四芯 I²C 插紧）", cause: "当前为正常接线。切到常见错线可观察真实因果故障。", hazardous: false },
+    { id: "loose-gnd", label: "四芯线 GND 接触不良（回路断路）", cause: "故障现象：OLED 黑屏无任何字样——原因：GND 地线接触不良或漏接，I²C 通信电平缺少参考地且屏幕无法供电。", hazardous: false },
+    { id: "swapped-sda-scl", label: "手工接反 P19(SCL) 与 P20(SDA)", cause: "故障现象：OLED 黑屏不刷新——原因：星核板 I²C 时钟为 SCL(P19)、数据为 SDA(P20)，用单根杜邦线时两脚不能接反。", hazardous: false },
+  ];
+  function currentFaultMeta() {
+    return FAULT_CATALOG.find((item) => item.id === activeFault) || FAULT_CATALOG[0];
+  }
 
   function fit() {
     const scale = Math.min(1, viewport.clientWidth / schematic.offsetWidth, viewport.clientHeight / schematic.offsetHeight);
@@ -198,11 +224,16 @@
 
     const rows = document.querySelectorAll("[data-from]");
     rows.forEach((row, index) => {
+      const isGndFault = activeFault === "loose-gnd" && row.dataset.from === "gnd";
+      const isSwapFault = activeFault === "swapped-sda-scl" && (row.dataset.from === "scl" || row.dataset.from === "sda");
+      const endKey = isSwapFault ? (row.dataset.from === "scl" ? "oled-sda" : "oled-scl") : row.dataset.to;
       const start = pin(row.dataset.from);
-      const end = pin(row.dataset.to);
-      const color = getComputedStyle(row).getPropertyValue("--color");
+      const end = pin(endKey);
+      const broken = isGndFault || isSwapFault;
+      const color = broken ? "#c0392b" : getComputedStyle(row).getPropertyValue("--color");
       const bend = start.x + (end.x - start.x) * (.81 - .14 * index);
       const radius = 4;
+      context.save();
       context.beginPath();
       context.moveTo(start.x, start.y);
       context.lineTo(bend - radius, start.y);
@@ -215,7 +246,9 @@
       context.stroke();
       context.lineWidth = 3;
       context.strokeStyle = color;
+      if (broken) context.setLineDash([6, 5]);
       context.stroke();
+      context.restore();
       context.fillStyle = color;
       for (const contact of [start, end]) {
         context.beginPath();
@@ -280,8 +313,12 @@
 
   async function start() {
     prepareArtwork();
-    drawWires(fit());
-    new ResizeObserver(fit).observe(viewport);
+    lastScale = fit();
+    drawWires(lastScale);
+    new ResizeObserver(() => {
+      lastScale = fit();
+      drawWires(lastScale);
+    }).observe(viewport);
     const bytes = Uint8Array.from(atob(document.querySelector("#program").textContent), (value) => value.charCodeAt(0));
     const { instance } = await WebAssembly.instantiate(bytes, {});
     const program = instance.exports;
@@ -290,8 +327,22 @@
     const context = oled.getContext("2d", { alpha: false });
     const image = context.createImageData(oled.width, oled.height);
 
+    function clearOled() {
+      for (let i = 0; i < image.data.length / 4; i++) {
+        image.data[i * 4] = 6;
+        image.data[i * 4 + 1] = 19;
+        image.data[i * 4 + 2] = 24;
+        image.data[i * 4 + 3] = 255;
+      }
+      context.putImageData(image, 0, 0);
+    }
+
     function sample(pressed) {
       button.setAttribute("aria-pressed", String(pressed));
+      if (activeFault !== "normal") {
+        clearOled();
+        return;
+      }
       if (!program.greeting_update(pressed ? 0 : 1)) return;
       const pixels = new Uint8Array(program.memory.buffer, program.greeting_pixels(), oled.width * oled.height / 8);
       for (let i = 0; i < image.data.length / 4; i++) {
@@ -303,6 +354,41 @@
       }
       context.putImageData(image, 0, 0);
     }
+
+    function setFault(faultId) {
+      activeFault = FAULT_CATALOG.some((item) => item.id === faultId) ? faultId : "normal";
+      const meta = currentFaultMeta();
+      const hasFault = meta.id !== "normal";
+      if (faultSelect) faultSelect.value = meta.id;
+      if (faultNote) {
+        faultNote.textContent = meta.cause;
+        faultNote.dataset.fault = hasFault ? "active" : "normal";
+      }
+      status.dataset.fault = hasFault ? "active" : "normal";
+      status.textContent = hasFault ? meta.cause : "按住 A 键显示「你好」，松手回到「再见」。";
+      drawWires(lastScale);
+      sample(button.getAttribute("aria-pressed") === "true");
+      return meta;
+    }
+    faultSelect?.addEventListener("change", () => setFault(faultSelect.value));
+    window.__CHATSIM_DIAG__ = {
+      boardFamily: "starcore",
+      getFault: () => activeFault,
+      setFault,
+      listFaults: () => FAULT_CATALOG.slice(),
+      boundaryNote: boundaryEl?.textContent || "",
+      diagnose: () => {
+        const meta = currentFaultMeta();
+        return {
+          boardFamily: "starcore",
+          fault: meta.id,
+          active: meta.id !== "normal",
+          cause: meta.cause,
+          hazardous: false,
+          boundaryNote: boundaryEl?.textContent || "",
+        };
+      },
+    };
 
     button.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;

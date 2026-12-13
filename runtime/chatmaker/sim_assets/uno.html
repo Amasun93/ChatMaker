@@ -113,6 +113,14 @@
   .clock { --wire: #895714; }
   .oled-wires { margin-top: 9px; }
   .hint { margin: 10px 0 0; color: #4b5b65; font-size: 13px; line-height: 1.55; }
+  .diag-select {
+    width: 100%; min-height: 36px; border: 1px solid #b4c5c9; border-radius: 6px;
+    background: #fff; color: #202d37; padding: 4px 8px; font: inherit; font-size: 13px;
+  }
+  .diag-select:focus-visible { outline: 2px solid #007594; outline-offset: 2px; }
+  .diag-note[data-fault="active"] { color: #8c2f1b; font-weight: 700; }
+  .status[data-fault="active"] { background: #fff4f1; color: #8c2f1b; font-weight: 700; }
+  .diag-boundary { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #d6dfe2; color: #52626c; font-size: 12px; line-height: 1.55; }
   footer { margin: 15px 0 0; color: #53616a; font-size: 12px; overflow-wrap: anywhere; line-height: 1.6; }
   @media (max-width: 760px) {
     .page { width: min(100% - 24px, 610px); }
@@ -181,6 +189,17 @@
         </ul>
         <p class="hint led-only">图中的 GND 在电源排针上，紧挨着 5V。接实物时，把按钮摆成和图中一样的方向。</p>
         <p class="hint oled-only">按实物针脚上印的字接线。图中用的是支持 5V 供电和信号的 I²C 模块，地址为 0x3C。</p>
+      </section>
+      <section class="diag-panel" aria-label="故障排查实验">
+        <h2>故障排查实验（错线对照）</h2>
+        <select id="fault-select" class="diag-select" data-chatsim-fault aria-label="选择接线故障对照实验">
+          <option value="normal">正常接线（对照基准）</option>
+          <option value="missing-gnd">漏接按钮 GND 地线（回路未闭合）</option>
+          <option value="wrong-pin">信号线误插 D4（代码监听 D2）</option>
+          <option value="swapped-i2c" class="oled-only">OLED 的 SDA / SCL 接反（A4/A5 颠倒）</option>
+        </select>
+        <p class="hint diag-note" id="fault-note" aria-live="polite">当前为正常接线。切到常见错线可观察真实因果故障现象。</p>
+        <p class="diag-boundary" data-chatsim-boundary>仿真简化边界：按键按理想无抖动触点建模（实物须关注 5–20 ms 机械抖动与去抖延时）；OLED 省略上电瞬态浪涌及长线电容衰减。</p>
       </section>
     </aside>
   </div>

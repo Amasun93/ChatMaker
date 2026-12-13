@@ -62,6 +62,12 @@
   li { display: flex; align-items: center; gap: 8px; margin: 5px 0; padding: 6px 7px; border-radius: 5px; background: #f0f5f3; font: 13px ui-monospace, monospace; }
   li::before { content: ""; border: 1px solid #26323837; border-radius: 4px; height: 5px; width: 16px; background: var(--wire); }
   .hint { font-size: 13px; margin: 8px 0 0; color: #465d5f; }
+  .diag-panel { margin-top: 12px; padding-top: 10px; border-top: 1px solid #d3e0dd; }
+  .diag-select { width: 100%; min-height: 36px; border: 1px solid #9cbab3; border-radius: 6px; background: #fff; color: #203537; padding: 4px 8px; font: inherit; font-size: 13px; }
+  .diag-select:focus-visible { outline: 2px solid #075d59; outline-offset: 2px; }
+  .diag-note[data-fault="active"] { color: #8c2f1b; font-weight: 700; }
+  #state[data-fault="active"] { background: #fff4f1; color: #8c2f1b; font-weight: 700; }
+  .diag-boundary { font-size: 12px; margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #d3e0dd; color: #4d6465; line-height: 1.55; }
   @media (max-width: 760px) {
     .wrap { width: min(630px, calc(100% - 24px)); }
     .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -107,6 +113,17 @@
       <ul aria-label="接线明细"></ul>
       <p class="hint">点击一个元件，图中就会显示它的线。模块端是示意线序，接实物前核对接口丝印；供电请对同一组 3V3 和 GND。</p>
       <p class="hint">浏览器运行和星核板程序共用的调色代码。</p>
+      <section class="diag-panel" aria-label="故障排查实验">
+        <h2>故障排查实验（错线对照）</h2>
+        <select id="fault-select" class="diag-select" data-chatsim-fault aria-label="选择星核板多模块故障对照">
+          <option value="normal">正常接线（S/V/G 对齐）</option>
+          <option value="button-sv-reversed">按钮信号插偏排针（未对准 P8 S 排）</option>
+          <option value="rgb-missing-vcc">RGB 灯漏接 3V3（共阳极断电）</option>
+          <option value="rgb-channel-swap">RGB 红蓝通道接反（P9 与 P23 互换）</option>
+        </select>
+        <p class="hint diag-note" id="fault-note" aria-live="polite">当前为正常接线。切到常见错线可观察真实因果故障。</p>
+        <p class="diag-boundary" data-chatsim-boundary>仿真简化边界：假定外接三针排线接触良好、ESP32 ADC 采样呈理想线性且共阳极 RGB 灯珠各色压降一致。</p>
+      </section>
     </aside>
   </div>
 </main>
@@ -131,20 +148,47 @@ $module_artwork
   const hold = document.querySelector("#hold");
   const knob = document.querySelector("#knob");
   const status = document.querySelector("#state");
+  const faultSelect = document.querySelector("#fault-select");
+  const faultNote = document.querySelector("#fault-note");
+  const boundaryEl = document.querySelector("[data-chatsim-boundary]");
   let pointer = false;
   let keyboard = false;
   let latched = false;
   let program;
+  let activeTabIndex = 0;
+  let activeFault = "normal";
+
+  const FAULT_CATALOG = [
+    { id: "normal", label: "正常接线（S/V/G 对齐）", cause: "当前为正常接线。切到常见错线可观察真实因果故障。", hazardous: false },
+    { id: "button-sv-reversed", label: "按钮信号插偏排针（未对准 P8 S 排）", cause: "故障现象：按住按钮 RGB 灯不亮——原因：星核板下排针分 S(信号)/V(供电)/G(地) 三排，按钮 SIG 插偏未连上 P8 信号脚。", hazardous: false },
+    { id: "rgb-missing-vcc", label: "RGB 灯漏接 3V3（共阳极断电）", cause: "故障现象：按钮和旋钮都没反应、灯不亮——原因：IDMD-0001 共阳极灯漏接 3V3 供电，无法构成电流回路。", hazardous: false },
+    { id: "rgb-channel-swap", label: "RGB 红蓝通道接反（P9 与 P23 互换）", cause: "故障现象：能亮灯但颜色与旋钮方向相反——原因：红灯(P9)与蓝灯(P23)杜邦线接反，属于多通道线序错位。", hazardous: false },
+  ];
+  function currentFaultMeta() {
+    return FAULT_CATALOG.find((item) => item.id === activeFault) || FAULT_CATALOG[0];
+  }
 
   StarcoreArtwork.drawBoard(boardCanvas);
   new ResizeObserver(() => viewport.style.setProperty("--scale", viewport.clientWidth / 760)).observe(viewport);
 
   function showWiring(index) {
+    activeTabIndex = index;
     const [, left] = layout[index];
     const rows = Object.entries(wiring[ids[index]]);
     wires.clearRect(0, 0, 760, 540);
     connections.replaceChildren();
-    for (const [i, [terminal, pin]] of rows.entries()) {
+    for (const [i, [terminal, pinRaw]] of rows.entries()) {
+      let pin = pinRaw;
+      let broken = false;
+      if (activeFault === "button-sv-reversed" && ids[index] === "idms-0001-starcore-button" && terminal === "SIG") {
+        pin = "P7";
+        broken = true;
+      } else if (activeFault === "rgb-missing-vcc" && ids[index] === "idmd-0001-starcore-rgb-light" && terminal === "VCC") {
+        broken = true;
+      } else if (activeFault === "rgb-channel-swap" && ids[index] === "idmd-0001-starcore-rgb-light") {
+        if (terminal === "RED") { pin = "P23"; broken = true; }
+        if (terminal === "BLUE") { pin = "P9"; broken = true; }
+      }
       const socket = StarcoreArtwork.sockets.find(entry => entry.id === pin.toLowerCase());
       const header = StarcoreArtwork.pins.find(entry => entry.label === pin);
       const point = socket ?? { x: header.x, y: 407 };
@@ -156,6 +200,7 @@ $module_artwork
       const elbow = endX + 13 + i * 8;
       const path = [[x, y], ...(socket ? [[643 + i * 8, y]] : []),
         [socket ? 643 + i * 8 : x, lane], [elbow, lane], [elbow, endY], [endX, endY]];
+      wires.save();
       wires.beginPath();
       for (const [j, [px, py]] of path.entries()) {
         if (j === 0) wires.moveTo(px, py);
@@ -166,17 +211,20 @@ $module_artwork
       wires.strokeStyle = "#f8fffb";
       wires.stroke();
       wires.lineWidth = 3;
-      wires.strokeStyle = colors[terminal];
+      const strokeCol = broken ? "#c0392b" : colors[terminal];
+      wires.strokeStyle = strokeCol;
+      if (broken) wires.setLineDash([6, 5]);
       wires.stroke();
+      wires.restore();
       for (const [px, py] of [[x, y], [endX, endY]]) {
         wires.beginPath();
         wires.arc(px, py, 3.5, 0, 2 * Math.PI);
-        wires.fillStyle = colors[terminal];
+        wires.fillStyle = strokeCol;
         wires.fill();
       }
       const row = document.createElement("li");
-      row.textContent = terminal + " → " + pin + (header ? " · S 排" : "");
-      row.style.setProperty("--wire", colors[terminal]);
+      row.textContent = terminal + " → " + pin + (header ? " · S 排" : "") + (broken ? "（异常错线）" : "");
+      row.style.setProperty("--wire", strokeCol);
       connections.append(row);
     }
     for (const [i, tab] of Array.from(tabs.children).entries()) {
@@ -185,22 +233,69 @@ $module_artwork
   }
 
   function update() {
-    const pressed = pointer || keyboard || latched;
+    const rawPressed = pointer || keyboard || latched;
+    const effectivePressed = activeFault === "button-sv-reversed" ? false : rawPressed;
     const sample = Number(knob.value);
-    const pwm = program ? program.starcore_light_pwm(Number(pressed), sample) : 0xffffff;
-    const color = [16, 8, 0].map(shift => 255 - ((pwm >> shift) & 255));
+    const pwm = program ? program.starcore_light_pwm(Number(effectivePressed), sample) : 0xffffff;
+    let color = [16, 8, 0].map(shift => 255 - ((pwm >> shift) & 255));
+    if (activeFault === "rgb-missing-vcc" || activeFault === "button-sv-reversed") {
+      color = [0, 0, 0];
+    } else if (activeFault === "rgb-channel-swap") {
+      color = [color[2], color[1], color[0]];
+    }
     for (const [i, [key]] of layout.entries()) {
       StarcoreComponents.draw(document.querySelector("#" + key + "-module canvas"),
-        modules.find(module => module.id === ids[i]), { pressed, sample, color });
+        modules.find(module => module.id === ids[i]), { pressed: rawPressed, sample, color });
     }
-    press.setAttribute("aria-pressed", String(pressed));
+    press.setAttribute("aria-pressed", String(rawPressed));
     hold.setAttribute("aria-pressed", String(latched));
     hold.textContent = latched ? "松开按钮" : "保持按下";
+    const hasFault = activeFault !== "normal";
+    status.dataset.fault = hasFault ? "active" : "normal";
     if (program) {
-      status.textContent = color.some(Boolean) ? "灯已亮 · RGB " + color.join(" / ") : "灯已熄灭";
+      if (hasFault) {
+        status.textContent = currentFaultMeta().cause + (color.some(Boolean) ? "（当前 RGB " + color.join(" / ") + "）" : "");
+      } else {
+        status.textContent = color.some(Boolean) ? "灯已亮 · RGB " + color.join(" / ") : "灯已熄灭";
+      }
       document.querySelector("#rgb").setAttribute("aria-label", status.textContent);
     }
   }
+
+  function setFault(faultId) {
+    activeFault = FAULT_CATALOG.some((item) => item.id === faultId) ? faultId : "normal";
+    const meta = currentFaultMeta();
+    const hasFault = meta.id !== "normal";
+    if (faultSelect) faultSelect.value = meta.id;
+    if (faultNote) {
+      faultNote.textContent = meta.cause;
+      faultNote.dataset.fault = hasFault ? "active" : "normal";
+    }
+    if (activeFault === "button-sv-reversed") showWiring(0);
+    else if (activeFault === "rgb-missing-vcc" || activeFault === "rgb-channel-swap") showWiring(2);
+    else showWiring(activeTabIndex);
+    update();
+    return meta;
+  }
+  faultSelect?.addEventListener("change", () => setFault(faultSelect.value));
+  window.__CHATSIM_DIAG__ = {
+    boardFamily: "starcore",
+    getFault: () => activeFault,
+    setFault,
+    listFaults: () => FAULT_CATALOG.slice(),
+    boundaryNote: boundaryEl?.textContent || "",
+    diagnose: () => {
+      const meta = currentFaultMeta();
+      return {
+        boardFamily: "starcore",
+        fault: meta.id,
+        active: meta.id !== "normal",
+        cause: meta.cause,
+        hazardous: false,
+        boundaryNote: boundaryEl?.textContent || "",
+      };
+    },
+  };
 
   for (const [index, label] of labels.entries()) {
     const tab = document.createElement("button");

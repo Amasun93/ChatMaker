@@ -163,6 +163,8 @@ def render_knob_page(demo: dict, program: bytes) -> str:
                     "按 DOIT 30 针版丝印接线。旋钮用 3V3 供电，GPIO34 只能输入。",
         execution_note="浏览器运行 UNO R3 固件，读取 A0 并测量 D3 的输出。" if firmware else
                        "浏览器运行与真板共用的调光程序，提供虚拟旋钮输入。",
+        boundary_note="仿真简化边界：按理想线性 ADC 采样、无开关抖动与导线压降建模，省略 LED 正向压降与散热温升效应。" if firmware else
+                      "仿真简化边界：浏览器运行逻辑按理想线性 12 位 ADC 映射（实物 ESP32 ADC1 在 <0.15V 与 >3.1V 存在非线性死区，且引脚耐压严禁超 3.3V）。",
     )
 
 

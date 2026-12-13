@@ -66,6 +66,12 @@
   h2 { font-size: 16px; margin: 0 0 9px; }
   aside p { margin: 0; color: #3e545e; font-size: 14px; line-height: 1.65; }
   aside p + p { margin-top: 8px; }
+  .diag-select { width: 100%; min-height: 36px; margin-top: 2px; border: 1px solid #b4c5c9; border-radius: 6px; background: #fff; color: #222e34; padding: 4px 8px; font: inherit; font-size: 13px; }
+  .diag-select:focus-visible { outline: 2px solid #227597; outline-offset: 2px; }
+  .diag-note[data-fault="active"] { color: #8c2f1b; font-weight: 700; }
+  .status[data-fault="active"] { background: #fff4f1; color: #8c2f1b; font-weight: 700; }
+  .diag-boundary { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d8e0e3; color: #52626c; font-size: 12px; line-height: 1.55; }
+  .board[data-fault="backlight-off"] #lcd { filter: brightness(.06); }
   @media (max-width: 760px) {
     .page { width: min(520px, calc(100% - 24px)); }
     .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -103,6 +109,16 @@
         <p>微雪 ESP32-S3-Touch-LCD-2.8 V2 × 1</p>
         <p>触摸屏已经在板上。这个例子只用板子本身。</p>
       </section>
+      <section class="diag-panel" aria-label="故障排查实验">
+        <h2>故障排查实验（板载对照）</h2>
+        <select id="fault-select" class="diag-select" data-chatsim-fault aria-label="选择硬件故障对照">
+          <option value="normal">正常状态（V2 板载映射正确）</option>
+          <option value="backlight-off">漏开背光引脚（LCD 背光未使能）</option>
+          <option value="wrong-touch-bus">误刷 V1 旧版触控配置（触摸无响应）</option>
+        </select>
+        <p class="diag-note" id="fault-note" aria-live="polite">当前为正常状态。可切换典型配置错误观察画面反馈。</p>
+        <p class="diag-boundary" data-chatsim-boundary>仿真简化边界：按帧同步浏览器像素缓冲，省略 SPI DMA 刷屏延迟与电容屏边缘漂移校准细节。</p>
+      </section>
     </aside>
   </div>
 </main>
@@ -111,6 +127,55 @@
 <script>
   async function startPreview() {
     const lcd = document.querySelector("#lcd");
+    const boardBox = document.querySelector(".board");
+    const statusEl = document.querySelector("#status");
+    const faultSelect = document.querySelector("#fault-select");
+    const faultNote = document.querySelector("#fault-note");
+    const boundaryEl = document.querySelector("[data-chatsim-boundary]");
+    let activeFault = "normal";
+    const FAULT_CATALOG = [
+      { id: "normal", label: "正常状态（V2 板载映射正确）", cause: "当前为正常状态。可切换典型配置错误观察画面反馈。", hazardous: false },
+      { id: "backlight-off", label: "漏开背光引脚（LCD 背光未使能）", cause: "故障现象：程序在跑但屏幕几乎全黑——原因：板载 LCD 背光控制引脚未拉高点亮，新手常误判成死机。", hazardous: false },
+      { id: "wrong-touch-bus", label: "误刷 V1 旧版触控配置（触摸无响应）", cause: "故障现象：画面能显示『再见』但按屏幕无反应——原因：V1 与 V2 的触控引脚/芯片映射不同，切勿混刷版本。", hazardous: false },
+    ];
+    function currentFaultMeta() {
+      return FAULT_CATALOG.find((item) => item.id === activeFault) || FAULT_CATALOG[0];
+    }
+    function setFault(faultId) {
+      activeFault = FAULT_CATALOG.some((item) => item.id === faultId) ? faultId : "normal";
+      const meta = currentFaultMeta();
+      const hasFault = meta.id !== "normal";
+      if (faultSelect) faultSelect.value = meta.id;
+      if (boardBox) boardBox.dataset.fault = meta.id;
+      if (faultNote) {
+        faultNote.textContent = meta.cause;
+        faultNote.dataset.fault = hasFault ? "active" : "normal";
+      }
+      if (statusEl) {
+        statusEl.dataset.fault = hasFault ? "active" : "normal";
+        statusEl.textContent = hasFault ? meta.cause : "触屏已就绪。";
+      }
+      return meta;
+    }
+    faultSelect?.addEventListener("change", () => setFault(faultSelect.value));
+    window.__CHATSIM_DIAG__ = {
+      boardFamily: "esp32",
+      getFault: () => activeFault,
+      setFault,
+      listFaults: () => FAULT_CATALOG.slice(),
+      boundaryNote: boundaryEl?.textContent || "",
+      diagnose: () => {
+        const meta = currentFaultMeta();
+        return {
+          boardFamily: "esp32",
+          fault: meta.id,
+          active: meta.id !== "normal",
+          cause: meta.cause,
+          hazardous: false,
+          boundaryNote: boundaryEl?.textContent || "",
+        };
+      },
+    };
     const encoded = document.querySelector("#program").textContent;
     const bytes = Uint8Array.from(atob(encoded), (byte) => byte.charCodeAt(0));
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -134,6 +199,10 @@
     let lastX = 0;
     let lastY = 0;
     function sample(event, pressed) {
+      if (activeFault === "wrong-touch-bus") {
+        statusEl.textContent = currentFaultMeta().cause;
+        return;
+      }
       const bounds = lcd.getBoundingClientRect();
       lastX = Math.max(0, Math.min(lcd.width - 1, Math.floor((event.clientX - bounds.left) * lcd.width / bounds.width)));
       lastY = Math.max(0, Math.min(lcd.height - 1, Math.floor((event.clientY - bounds.top) * lcd.height / bounds.height)));

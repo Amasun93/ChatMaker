@@ -9,8 +9,41 @@
   const led = document.querySelector("#led");
   const ledState = document.querySelector("#led-state");
   const status = document.querySelector("#status");
+  const faultSelect = document.querySelector("#fault-select");
+  const faultNote = document.querySelector("#fault-note");
+  const boundaryEl = document.querySelector("[data-chatsim-boundary]");
   const oled = document.body.dataset.circuit === "button-oled";
   const display = oled ? new ChatSimSSD1306(document.querySelector("#oled-screen")) : null;
+  let activeFault = "normal";
+
+  const FAULT_CATALOG = [
+    {
+      id: "normal",
+      label: "正常接线（对照基准）",
+      cause: "当前为正常接线。切到常见错线可观察真实因果故障现象。",
+      hazardous: false,
+    },
+    {
+      id: "missing-gnd",
+      label: "漏接按钮 GND 地线（回路未闭合）",
+      cause: "故障原因：漏接按钮 GND，内部上拉引脚无法对地构成闭合回路，按下按钮时 D2 始终维持高电平（无响应）。",
+      hazardous: false,
+    },
+    {
+      id: "wrong-pin",
+      label: "信号线误插 D4（代码监听 D2）",
+      cause: "故障原因：程序监听 D2，但信号杜邦线错插在 D4，引脚编号与固件不一致，按按钮只改变 D4 而不触发 D2。",
+      hazardous: false,
+    },
+  ];
+  if (oled) {
+    FAULT_CATALOG.push({
+      id: "swapped-i2c",
+      label: "OLED 的 SDA / SCL 接反（A4/A5 颠倒）",
+      cause: "故障原因：I²C 数据线 SDA（A4）与时钟线 SCL（A5）接反，主控无法与 0x3C 屏幕完成地址握手，OLED 黑屏无显示。",
+      hazardous: false,
+    });
+  }
 
   const signal = document.querySelector(".wire-list .signal");
   const ground = document.querySelector(".wire-list .ground");
@@ -52,8 +85,9 @@
       return { x: (bounds.left - origin.left) / scale + pin.x, y: (bounds.top - origin.top) / scale + pin.y };
     }
 
-    function drawConnection(row, start, end, corners) {
-      const color = getComputedStyle(row).getPropertyValue("--wire");
+    function drawConnection(row, start, end, corners, opts = {}) {
+      const color = opts.color || getComputedStyle(row).getPropertyValue("--wire");
+      context.save();
       context.beginPath();
       context.moveTo(start.x, start.y);
       for (const [x, y] of corners) context.lineTo(x, y);
@@ -63,7 +97,9 @@
       context.stroke();
       context.lineWidth = 3.5;
       context.strokeStyle = color;
+      if (opts.dashed) context.setLineDash([6, 6]);
       context.stroke();
+      context.restore();
       context.fillStyle = color;
       for (const pin of [start, end]) {
         context.beginPath();
@@ -72,33 +108,89 @@
       }
     }
 
-    function drawSwitchWire(row, laneX, laneY, label) {
-      const start = findPin(board, row.dataset.boardPin);
+    function drawSwitchWire(row, laneX, laneY, label, overrideBoardPin, opts = {}) {
+      const bPin = overrideBoardPin || row.dataset.boardPin;
+      const start = findPin(board, bPin);
       const end = findPin(switchGraphic, row.dataset.buttonPin);
-      drawConnection(row, start, end, [[start.x, laneY], [laneX, laneY], [laneX, end.y]]);
+      drawConnection(row, start, end, [[start.x, laneY], [laneX, laneY], [laneX, end.y]], opts);
+      context.fillStyle = opts.color || "#3b4d58";
       context.fillText(label, start.x + 9, laneY - 9);
     }
 
-    drawSwitchWire(signal, 403, 51, "D2");
-    drawSwitchWire(ground, oled ? 541 : 420, oled ? 26 : 316, "GND");
+    const sigWrongPin = activeFault === "wrong-pin";
+    const gndBroken = activeFault === "missing-gnd";
+    drawSwitchWire(
+      signal,
+      403,
+      51,
+      sigWrongPin ? "D4 (错接)" : "D2",
+      sigWrongPin ? "4" : undefined,
+      sigWrongPin ? { color: "#c0392b", dashed: true } : {}
+    );
+    drawSwitchWire(
+      ground,
+      oled ? 541 : 420,
+      oled ? 26 : 316,
+      gndBroken ? "GND (悬空)" : "GND",
+      undefined,
+      gndBroken ? { color: "#c0392b", dashed: true } : {}
+    );
     if (oled) {
       const rows = document.querySelectorAll("[data-oled-pin]");
       rows.forEach((row, index) => {
+        const swapped = activeFault === "swapped-i2c" && (row.dataset.oledPin === "SDA" || row.dataset.oledPin === "SCL");
+        const targetPin = swapped
+          ? (row.dataset.oledPin === "SDA" ? "SCL" : "SDA")
+          : row.dataset.oledPin;
         const start = findPin(board, row.dataset.boardPin);
-        const pin = document.querySelector(`[data-oled-terminal="${row.dataset.oledPin}"]`).getBoundingClientRect();
+        const pin = document.querySelector(`[data-oled-terminal="${targetPin}"]`).getBoundingClientRect();
         const end = { x: (pin.left + pin.width / 2 - origin.left) / scale,
           y: (pin.top + pin.height / 2 - origin.top) / scale };
         const laneY = 290 + index * 10;
-        drawConnection(row, start, end, [[start.x, laneY], [end.x, laneY]]);
+        drawConnection(row, start, end, [[start.x, laneY], [end.x, laneY]], swapped ? { color: "#c0392b", dashed: true } : {});
       });
     }
+  }
+
+  function currentFaultMeta() {
+    return FAULT_CATALOG.find((item) => item.id === activeFault) || FAULT_CATALOG[0];
+  }
+
+  function applyFaultUI() {
+    const meta = currentFaultMeta();
+    const hasFault = meta.id !== "normal";
+    if (faultSelect) faultSelect.value = meta.id;
+    if (faultNote) {
+      faultNote.textContent = meta.cause;
+      faultNote.dataset.fault = hasFault ? "active" : "normal";
+    }
+    status.dataset.fault = hasFault ? "active" : "normal";
+    if (hasFault) {
+      if (activeFault === "swapped-i2c") display?.reset();
+      if (emulation) status.textContent = meta.cause;
+    } else if (emulation) {
+      status.textContent = oled ? "按住或松开红色按钮，看看屏幕上的文字。" : "按住图中的红色按钮，看看 D13 板载灯。";
+    }
+    if (scale) drawWires();
   }
 
   function setPressed(pressed) {
     switchGraphic.pressed = pressed;
     button.setAttribute("aria-pressed", String(pressed));
+    if (!emulation) return;
+    if (activeFault === "missing-gnd") {
+      emulation.portD.setPin(inputPin, true);
+      if (pressed) status.textContent = currentFaultMeta().cause;
+      return;
+    }
+    if (activeFault === "wrong-pin") {
+      emulation.portD.setPin(4, !pressed);
+      emulation.portD.setPin(inputPin, true);
+      if (pressed) status.textContent = currentFaultMeta().cause;
+      return;
+    }
     // The depicted switch closes the circuit from D2 to GND when pressed.
-    emulation?.portD.setPin(inputPin, !pressed);
+    emulation.portD.setPin(inputPin, !pressed);
   }
 
   function updateLed(on) {
@@ -137,7 +229,7 @@
         cpu.tick();
       }
       updateLed(portB.pinState(5) === PinState.High);
-      display?.redraw();
+      if (activeFault !== "swapped-i2c") display?.redraw();
       pendingFrame = requestAnimationFrame(frame);
     } catch {
       stop("仿真中断，请检查程序是否适用于 UNO R3。");
@@ -158,8 +250,37 @@
     lastFrame = undefined;
     setPressed(false);
     setRunningUI(true, oled ? "按住或松开红色按钮，看看屏幕上的文字。" : "按住图中的红色按钮，看看 D13 板载灯。");
+    if (activeFault !== "normal") applyFaultUI();
     pendingFrame = requestAnimationFrame(frame);
   }
+
+  function setFault(faultId) {
+    const valid = FAULT_CATALOG.some((item) => item.id === faultId);
+    activeFault = valid ? faultId : "normal";
+    if (emulation) setPressed(false);
+    applyFaultUI();
+    return currentFaultMeta();
+  }
+
+  faultSelect?.addEventListener("change", () => setFault(faultSelect.value));
+  window.__CHATSIM_DIAG__ = {
+    boardFamily: "uno-r3",
+    getFault: () => activeFault,
+    setFault,
+    listFaults: () => FAULT_CATALOG.slice(),
+    boundaryNote: boundaryEl?.textContent || "",
+    diagnose: () => {
+      const meta = currentFaultMeta();
+      return {
+        boardFamily: "uno-r3",
+        fault: meta.id,
+        active: meta.id !== "normal",
+        cause: meta.cause,
+        hazardous: Boolean(meta.hazardous),
+        boundaryNote: boundaryEl?.textContent || "",
+      };
+    },
+  };
 
   run.addEventListener("click", () => {
     if (emulation) stop();
