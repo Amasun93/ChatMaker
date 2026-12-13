@@ -189,6 +189,7 @@ chatmaker-cad --request-json '{"action":"openscad-prepare","allow_install":true}
 当前 OpenSCAD 仍使用官方 WinGet 包 `OpenSCAD.OpenSCAD`；最小 Python 运行包已经改为项目内、国内镜像优先。便携 OpenSCAD 仍是后续独立任务；安装 OpenSCAD 只能解决“缺少渲染器”，不能修复几何代码本身的错误。
 
 - **嘉立创 EDA 专业版**（`desktop_tools.lceda_pro`）：只读检测命令 `chatmaker-pcb --request-json '{"action":"eda-status"}'`（要求 `>= 4.1.70`）。国内本土官网 CDN 直连，安装包约 200~400 MB、常规宽带下载很快；首次启动选**半离线模式（`HALF_OFFLINE`）**即可免登录在本地画板、查 DRC 和导出制造文件（仅最后打开在线下单页时才需登录账号）。未安装时不静默下载，先显式询问用户是否需要安装，并附官方下载入口与 3 步安装指引。
+- **微信开发者工具**（`desktop_tools.wechat_devtools`）：只读检测命令 `chatmaker-mini --request-json '{"action":"devtools-status"}'`。未安装时不静默下载，先向用户说明约 200~230 MB 的腾讯官方包并征求同意后，才通过 `install-devtools`（`confirmed=true`）安装；登录后需开启【设置 → 安全设置 → 服务端口】以供命令行拉起预览。
 
 ## 检查和更新 ChatMaker
 

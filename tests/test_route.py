@@ -415,6 +415,47 @@ class RouteTests(unittest.TestCase):
             ],
         )
 
+    def test_mini_intent_routes_to_chatmini(self):
+        result = self.route.execute_request(
+            {
+                "goal": "Build a WeChat Mini Program using phone compass and vibration",
+                "mini": {
+                    "capabilities": ["compass", "haptics_device"],
+                },
+            }
+        )
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["route"], "mini")
+        self.assertEqual(result["specialists"], ["chatmini"])
+        self.assertTrue(result["evidence_boundaries"]["miniprogram_code_is_software_only"])
+
+    def test_combined_hardware_and_mini_requires_contract_then_routes(self):
+        blocked = self.route.execute_request(
+            {
+                "goal": "Control ESP32 via WeChat Mini Program BLE",
+                "hardware": {"board": "esp32-devkit-v1", "physical_effect": "Toggle LED"},
+                "mini": {"capabilities": ["ble_hardware"]},
+            }
+        )
+        self.assertFalse(blocked["success"])
+        self.assertEqual(blocked["route"], "combined")
+        self.assertEqual(blocked["specialists"], ["chatduino", "chatmini"])
+
+        ready = self.route.execute_request(
+            {
+                "goal": "Control ESP32 via WeChat Mini Program BLE",
+                "hardware": {"board": "esp32-devkit-v1", "physical_effect": "Toggle LED"},
+                "mini": {"capabilities": ["ble_hardware"]},
+                "communication_contract": {
+                    "transport": "ble_nus",
+                    "interactions": [{"request": "{\"cmd\":\"led\",\"on\":1}", "response": "{\"event\":\"led\",\"on\":1}"}],
+                },
+            }
+        )
+        self.assertTrue(ready["success"], ready)
+        self.assertEqual(ready["route"], "combined")
+        self.assertEqual(ready["specialists"], ["chatduino", "chatmini"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,68 @@
+<view class="page">
+  <view class="hero">
+    <text class="hero-title">ESP32 蓝牙与手机传感器工作台</text>
+    <text class="hero-sub">ChatMini 原生微信小程序 · 手机传感器与硬件联调面板</text>
+  </view>
+
+  <view class="card" wx:if="{{hasBle}}">
+    <view class="card-header">
+      <text class="card-title">蓝牙控硬件 (BLE NUS)</text>
+      <text class="badge {{bleConnected ? 'badge-ok' : ''}}">{{bleConnected ? '已连接' : '未连接'}}</text>
+    </view>
+    <view class="btn-row">
+      <button class="btn primary" bindtap="onScanBle">{{scanning ? '停止扫描' : '扫描附近蓝牙设备'}}</button>
+      <button class="btn" bindtap="onSendPing" disabled="{{!bleConnected}}">发送 Ping</button>
+      <button class="btn" bindtap="onToggleLed" disabled="{{!bleConnected}}">切换板载灯</button>
+    </view>
+    <view class="device-list" wx:if="{{devices.length}}">
+      <view
+        class="device-item"
+        wx:for="{{devices}}"
+        wx:key="deviceId"
+        data-id="{{item.deviceId}}"
+        data-name="{{item.name}}"
+        bindtap="onConnectDevice"
+      >
+        <text class="device-name">{{item.name}}</text>
+        <text class="device-sub">RSSI {{item.RSSI}} · 点击连接</text>
+      </view>
+    </view>
+    <view class="log-box" wx:if="{{bleLog}}">
+      <text class="log-text">{{bleLog}}</text>
+    </view>
+  </view>
+
+
+  <view class="card" wx:if="{{hasMotion}}">
+    <view class="card-header">
+      <text class="card-title">手机运动传感器</text>
+      <button class="mini-btn" bindtap="onToggleSensors">{{sensorActive ? '停止采集' : '开启传感器'}}</button>
+    </view>
+    <view class="metric-grid">
+      <view class="metric">
+        <text class="metric-label">加速度 X / Y / Z</text>
+        <text class="metric-val">{{accelText}}</text>
+      </view>
+      <view class="metric" wx:if="{{hasCompass}}">
+        <text class="metric-label">电子罗盘朝向</text>
+        <text class="metric-val">{{compassText}}</text>
+      </view>
+    </view>
+  </view>
+
+
+  <view class="card">
+    <view class="card-header">
+      <text class="card-title">手机能力快捷测试</text>
+    </view>
+    <view class="btn-row">
+      <button class="btn" bindtap="onVibrate">短震反馈</button>
+      <button class="btn" wx:if="{{hasScan}}" bindtap="onScanCode">扫码读取</button>
+      <button class="btn" wx:if="{{hasLocation}}" bindtap="onReadLocation">获取定位</button>
+    </view>
+    <view class="log-box" wx:if="{{toolResult}}">
+      <text class="log-text">{{toolResult}}</text>
+    </view>
+  </view>
+
+</view>

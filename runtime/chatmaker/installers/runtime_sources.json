@@ -2219,6 +2219,39 @@
         }
       ],
       "maintenance_notes": "ChatCAD 本地 3D 渲染伴侣工具官方下载入口。"
+    },
+    "wechat_devtools": {
+      "display_name": "微信开发者工具 (WeChat DevTools)",
+      "winget_package_id": "Tencent.WeixinDevTools",
+      "min_supported_version": "1.06.0",
+      "verified_version": "2.02.2612010",
+      "last_verified_date": "2026-12-13",
+      "approx_installer_size_mb": "200-230",
+      "login_required_for_preview": true,
+      "service_port_required_for_cli": true,
+      "domestic_download_note": "腾讯官方 CDN 直连（含 winget 官方包 Tencent.WeixinDevTools），约 200-230MB，Windows 64 位常规宽带几十秒即可完成安装。",
+      "install_guide_steps": [
+        "首次使用本地预览前先征求用户同意，再通过官方 winget 包或官方直链下载安装（默认不占用系统盘敏感位置，支持自定义目录）。",
+        "打开微信开发者工具并用微信扫码登录；初学者或黑客松原型可直接选择「测试号」获取 wx 开头的 AppID（注意区分 gh_ 开头的原始 ID）。",
+        "进入顶部菜单【设置 → 安全设置】，开启「服务端口」，ChatMini 即可通过 cli.bat 一键打开工程与生成手机预览二维码。",
+        "正式对外上线前再前往 mp.weixin.qq.com 使用未绑定过微信生态的独立邮箱注册正式小程序，并完成免费 ICP 备案。"
+      ],
+      "sources": [
+        {
+          "id": "wechat-devtools-official-page",
+          "kind": "domestic_official",
+          "region": "mainland",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html"
+        },
+        {
+          "id": "wechat-devtools-win-x64-direct",
+          "kind": "domestic_official",
+          "region": "mainland",
+          "url": "https://dldir1v6.qq.com/WechatWebDev/release/be1ec64cf6184b0fa64091919793f068/wechat_devtools_2.02.2612010_win32_x64.exe",
+          "sha256": "f4d0957195f213b0e1c3fc39e7614fa7eda9cab2069b3300b69f702e88664465"
+        }
+      ],
+      "maintenance_notes": "微信开发者工具升级稳定版或变更下载入口时，只需更新本节点链接、sha256 与 verified_version，并运行 tests/test_chatmini.py 核验。"
     }
   }
 }

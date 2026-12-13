@@ -10,7 +10,7 @@
 
 ChatMaker 是面向老师、学生和黑客松参与者的 AI 创作伙伴。用户说出想法、选择喜欢的方向并确认实际效果。ChatMaker 负责启发创意、设计方案、生成代码、调用工具和检查结果。
 
-ChatMaker 是唯一入口。ChatDuino、ChatWeb、ChatCAD、ChatSim 和 ChatPCB 由它在内部调用并分别维护。
+ChatMaker 是唯一入口。ChatDuino、ChatWeb、ChatCAD、ChatSim、ChatPCB 和 ChatMini 由它在内部调用并分别维护。
 
 对话窗口就是创作环境。编译器、串口和浏览器在后台完成专业工作，学生可以直接让 ChatMaker 把程序下载到支持的板子上。
 
@@ -79,7 +79,7 @@ ChatMaker 补上四件事。
 | 渐进复杂度 | 小白默认看到最少选项，需要更多时才展开样式库和高级游乐场 |
 | 真实验证 | 分开报告资料核对、代码编译、固件烧录、串口或浏览器结果和实物效果 |
 
-## 五个创作伙伴
+## 六个创作伙伴
 
 ```text
 ChatMaker
@@ -87,7 +87,8 @@ ChatMaker
 ├─ ChatWeb     前端创作、课堂工具、设备界面、浏览器验证
 ├─ ChatCAD     参数建模、二维图纸、三维模型、预览与导出
 ├─ ChatSim     Arduino、ESP32、星核板的浏览器仿真和元件目录
-└─ ChatPCB     电路规划、立创选料、独立验板与安全打样前置门禁
+├─ ChatPCB     电路规划、立创选料、独立验板与安全打样前置门禁
+└─ ChatMini    微信小程序、手机传感器/权限调用与蓝牙 BLE 控硬件
 ```
 
 ### ChatMaker
@@ -129,6 +130,10 @@ SVG 和其他图形接线不会默认生成。用户明确需要图片时才作�
 生成成功只代表文件可用，不代表真实孔位和外壳一定合适；第一次加工前仍要用实板试装。
 
 完整的直接 Chat3D 参数化案例见 `examples/chatcad/starcore-smart-sensing-enclosure`：它包含星核板、OLED、超声波、温湿度模块、中文项目名称和可调侧边线束出口，不要求先经过 Chat2D。
+
+### ChatMini
+
+面向希望在微信里调动**手机传感器与系统权限**（低功耗蓝牙 BLE、加速度计、电子罗盘、扫码、相机、GPS、NFC、震动反馈等）的创客、黑客松参赛者和老师团队。弥补手机微信内置浏览器无法直接用网页蓝牙的短板，L1 阶段零安装即可生成原生微信小程序代码与静态体检；L2 经用户确认后可自动检测或安装微信开发者工具，并通过命令行拉起预览与手机扫码调试。BLE 蓝牙与 ESP32 配套模板见 [ESP32 蓝牙与手机传感器工作台](examples/chatmini/esp32-ble-sensor-hub/README.md)。
 
 ## 可以怎样使用
 

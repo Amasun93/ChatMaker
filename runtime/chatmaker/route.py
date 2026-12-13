@@ -37,6 +37,11 @@ def _has_pcb_intent(request: dict[str, Any]) -> bool:
     return isinstance(pcb, dict) and any(pcb.values())
 
 
+def _has_mini_intent(request: dict[str, Any]) -> bool:
+    mini = request.get("mini")
+    return isinstance(mini, dict) and any(mini.values())
+
+
 def _is_nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
@@ -140,10 +145,11 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
         return result
     has_hardware = _has_hardware_intent(request)
     has_web = _has_web_intent(request)
+    has_mini = _has_mini_intent(request)
     has_cad = _has_cad_intent(request)
     has_pcb = _has_pcb_intent(request)
 
-    if has_hardware and has_web:
+    if has_hardware and (has_web or has_mini):
         contract = request.get("communication_contract")
         requirements: list[str] = []
         if not _has_contract_transport(contract):
@@ -151,25 +157,31 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
         if not _has_contract_interaction(contract):
             requirements.append("request_response_or_message_interaction")
         success = not requirements
+        evidence_boundaries: dict[str, Any] = {
+            "hardware_effect_requires_separate_verification": True,
+        }
+        if has_web:
+            evidence_boundaries["page_rendering_is_web_only"] = True
+        if has_mini:
+            evidence_boundaries["miniprogram_code_is_software_only"] = True
         result = {
             "success": success,
             "route": "combined",
             "status": "ready" if success else "blocked",
             "stage": "routed" if success else "planning",
-            "specialists": ["chatduino", "chatweb"]
+            "specialists": ["chatduino"]
+            + (["chatweb"] if has_web else [])
+            + (["chatmini"] if has_mini else [])
             + (["chatcad"] if has_cad else [])
             + (["chatpcb"] if has_pcb else []),
             "contract_requirements": requirements,
-            "evidence_boundaries": {
-                "page_rendering_is_web_only": True,
-                "hardware_effect_requires_separate_verification": True,
-            },
+            "evidence_boundaries": evidence_boundaries,
         }
         if not success:
             result["missing"] = requirements
         return result
 
-    if has_pcb and (has_hardware or has_web or has_cad):
+    if has_pcb and (has_hardware or has_web or has_mini or has_cad):
         return {
             "success": True,
             "route": "combined",
@@ -177,6 +189,7 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             "stage": "routed",
             "specialists": (["chatduino"] if has_hardware else [])
             + (["chatweb"] if has_web else [])
+            + (["chatmini"] if has_mini else [])
             + (["chatcad"] if has_cad else [])
             + ["chatpcb"],
             "contract_requirements": [],
@@ -186,7 +199,7 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             },
         }
 
-    if has_cad and (has_hardware or has_web):
+    if has_cad and (has_hardware or has_web or has_mini):
         return {
             "success": True,
             "route": "combined",
@@ -194,11 +207,39 @@ def route_project_intent(request: dict[str, Any]) -> dict[str, Any]:
             "stage": "routed",
             "specialists": (["chatduino"] if has_hardware else [])
             + (["chatweb"] if has_web else [])
+            + (["chatmini"] if has_mini else [])
             + ["chatcad"],
             "contract_requirements": [],
             "evidence_boundaries": {
                 "generated_geometry_is_software_only": True,
                 "physical_fit_requires_separate_verification": True,
+            },
+        }
+
+    if has_mini and has_web:
+        return {
+            "success": True,
+            "route": "combined",
+            "status": "ready",
+            "stage": "routed",
+            "specialists": ["chatweb", "chatmini"],
+            "contract_requirements": [],
+            "evidence_boundaries": {
+                "miniprogram_code_is_software_only": True,
+            },
+        }
+
+    if has_mini:
+        return {
+            "success": True,
+            "route": "mini",
+            "status": "ready",
+            "stage": "routed",
+            "specialists": ["chatmini"],
+            "contract_requirements": [],
+            "evidence_boundaries": {
+                "miniprogram_code_is_software_only": True,
+                "real_phone_verification_required": True,
             },
         }
 

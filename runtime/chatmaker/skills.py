@@ -40,6 +40,7 @@ def validate_skill_directory(skill_dir: Path) -> list[str]:
         "chatcad",
         "chatsim",
         "chatpcb",
+        "chatmini",
     }
     if not agent_path.is_file() and not requires_ui_metadata:
         return errors

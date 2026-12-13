@@ -1,0 +1,6 @@
+{
+  "description": "项目私有配置（本地调试开关，无需写入敏感密钥）",
+  "setting": {
+    "urlCheck": false
+  }
+}

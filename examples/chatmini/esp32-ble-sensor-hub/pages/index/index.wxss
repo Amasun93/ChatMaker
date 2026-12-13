@@ -1,0 +1,153 @@
+.page {
+  min-height: 100vh;
+  padding: 28rpx;
+  background: #f1f5f9;
+  color: #0f172a;
+  box-sizing: border-box;
+}
+
+.hero {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 28rpx;
+  border-radius: 20rpx;
+  margin-bottom: 24rpx;
+}
+
+.hero-title {
+  display: block;
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.hero-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #cbd5e1;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 22rpx;
+  box-shadow: 0 4rpx 18rpx rgba(15, 23, 42, 0.06);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.badge-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.btn {
+  min-height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 24rpx;
+  font-size: 26rpx;
+  border-radius: 14rpx;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.btn.primary {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.mini-btn {
+  min-height: 64rpx;
+  line-height: 64rpx;
+  font-size: 24rpx;
+  padding: 0 20rpx;
+  border-radius: 12rpx;
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.device-list {
+  margin-top: 18rpx;
+  border-top: 1rpx solid #e2e8f0;
+}
+
+.device-item {
+  padding: 18rpx 8rpx;
+  border-bottom: 1rpx solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.device-name {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.device-sub {
+  font-size: 22rpx;
+  color: #64748b;
+}
+
+.metric-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.metric {
+  background: #f8fafc;
+  padding: 18rpx;
+  border-radius: 14rpx;
+}
+
+.metric-label {
+  display: block;
+  font-size: 22rpx;
+  color: #64748b;
+}
+
+.metric-val {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.log-box {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  background: #f8fafc;
+  border-radius: 12rpx;
+}
+
+.log-text {
+  font-size: 24rpx;
+  color: #334155;
+  word-break: break-all;
+}

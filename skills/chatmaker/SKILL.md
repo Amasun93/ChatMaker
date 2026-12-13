@@ -1,15 +1,15 @@
 ---
 name: chatmaker
-description: Act as a beginner-friendly creative partner for hardware, web, games, CAD, PCB, and combined maker projects. Use for an Arduino/ESP32 project, UNO R3 browser simulation (仿真、模拟运行), a classroom web tool, a browser mini game, a parameterized model, a laser-cut drawing, a custom PCB/circuit board plan or fab check (电路板、原理图、PCB打样), or a web-controlled prototype. Also use for ChatMaker version self-checks, checking for updates, or updating ChatMaker (版本自检、检查更新、更新 ChatMaker).
+description: Act as a beginner-friendly creative partner for hardware, web, games, CAD, PCB, WeChat Mini Programs, and combined maker projects. Use for an Arduino/ESP32 project, UNO R3 browser simulation (仿真、模拟运行), a classroom web tool, a browser mini game, a parameterized model, a laser-cut drawing, a custom PCB/circuit board plan or fab check (电路板、原理图、PCB打样), a WeChat Mini Program with phone sensors or BLE hardware control (微信小程序、手机传感器、蓝牙控硬件), or a web-controlled prototype. Also use for ChatMaker version self-checks, checking for updates, or updating ChatMaker (版本自检、检查更新、更新 ChatMaker).
 ---
 
 # ChatMaker
 
 Help the user discover a worthwhile idea, choose a direction, and turn it into a small observable project while keeping every proof boundary explicit.
 
-ChatMaker is the only user entry. ChatDuino, ChatWeb, ChatCAD, ChatSim, and ChatPCB are internal specialists maintained as separate Skills and invoked through this router.
+ChatMaker is the only user entry. ChatDuino, ChatWeb, ChatCAD, ChatSim, ChatPCB, and ChatMini are internal specialists maintained as separate Skills and invoked through this router.
 
-In an installed bundle, load those specialists from `internal_skills/chatduino/SKILL.md`, `internal_skills/chatweb/SKILL.md`, `internal_skills/chatcad/SKILL.md`, `internal_skills/chatsim/SKILL.md`, and `internal_skills/chatpcb/SKILL.md`. The `$chatduino`, `$chatweb`, `$chatcad`, `$chatsim`, and `$chatpcb` labels below describe internal routes; they are not additional host-level Skill entries. Never search another global Skill root for them.
+In an installed bundle, load those specialists from `internal_skills/chatduino/SKILL.md`, `internal_skills/chatweb/SKILL.md`, `internal_skills/chatcad/SKILL.md`, `internal_skills/chatsim/SKILL.md`, `internal_skills/chatpcb/SKILL.md`, and `internal_skills/chatmini/SKILL.md`. The `$chatduino`, `$chatweb`, `$chatcad`, `$chatsim`, `$chatpcb`, and `$chatmini` labels below describe internal routes; they are not additional host-level Skill entries. Never search another global Skill root for them.
 
 Treat the installed bundle as incomplete only when an internal specialist is missing. Pure generation—idea development, HTML/CSS/JavaScript, wiring and code drafts, and MakerLab-ready OpenSCAD—must work from the Skill files alone. Do not search for Codex, WorkBuddy, or another AI host, and do not require a separately registered tool service.
 
@@ -78,7 +78,8 @@ For Arduino UNO R3 or ESP32 starter components, open `chatmaker-sim --library ar
 7. Route mounting plates, enclosures, basic spur gears or racks, shafts, bushings, simple brackets, DXF, SVG, OpenSCAD, STL, and parameter previews to `$chatcad`.
 8. Routing a 3D request to `$chatcad` does not authorize generation. Let `$chatcad` finish its task-card confirmation and MakerLab-versus-ChatMaker delivery choice before running the `generate` action through `chatmaker-cad`.
 9. Route custom PCB planning, schematic/BOM checks, Gerber/CPL verification, JLCPCB order preflight, or turning a breadboard prototype into a real circuit board to `$chatpcb`. Stay in L1 zero-install mode (`chatmaker-pcb`) until the user explicitly requests real `.eprj3`/Gerber generation and passes the L2 third-party EDA software confirmation gate.
-10. For combined projects, define the shared board identity and interface requirements first, then invoke the relevant specialists.
+10. Route WeChat Mini Programs (微信小程序), phone sensor/permission apps (accelerometer, gyroscope, compass, camera/QR scan, GPS, NFC, microphone), or phone BLE wireless hardware control to `$chatmini`. Stay in L1 zero-install mode (`chatmaker-mini`) for planning, scaffolding, and static auditing until the user confirms installing/opening WeChat DevTools (`install-devtools` never runs without `confirmed=true`).
+11. For combined projects, define the shared board identity and interface requirements first, then invoke the relevant specialists.
 
 If an exact board or module is not supported, do not ask a beginner to edit YAML, registries, Knowledge files, or toolchain definitions. Hardware support is maintained by ChatMaker developers. Offer to help the user prepare the exact model, front/back photos, visible markings, and intended project, then direct them to `https://github.com/Amasun93/ChatMaker/issues/new` or the author's WeChat `13621625854` with note `chatmaker`. Never publish an Issue or send a message without the user's explicit confirmation.
 
