@@ -33,6 +33,8 @@ def geometry(profile: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
         "hole_diameter": _num(values, "hole_diameter", 2.8, 1, 8),
         "lid_hole_diameter": _num(values, "lid_hole_diameter", 3.6, 1, 8),
         "opening_clearance": _num(values, "opening_clearance", 0.4, 0, 3),
+        "corner_radius": _num(values, "corner_radius", 0.0, 0, 12),
+        "lid_lip": _num(values, "lid_lip", 0.0, 0, 6),
         "holes": profile["mounting"]["holes"],
     }
     placed, validation = placement_contract.normalize(
@@ -275,16 +277,31 @@ wall = {g["wall"]}; // 侧壁厚 (mm)
 floor = {g["floor"]}; // 底板厚 (mm)
 lid = {g["lid"]}; // 上盖厚 (mm)
 
-/* [安装柱] */
+/* [安装柱与外壳工艺] */
 standoff_height = {g["standoff_height"]}; // 安装柱高度 (mm)
 hole_diameter = {g["hole_diameter"]}; // 安装孔直径 (mm)
 lid_hole_diameter = {g["lid_hole_diameter"]}; // 顶盖 M3 通孔校准起点 (mm)
 opening_clearance = {g["opening_clearance"]}; // 功能开口单边余量 (mm)
+corner_radius = {g.get("corner_radius", 0.0)}; // 外壳圆角半径 (mm，0 为直角)
+lid_lip = {g.get("lid_lip", 0.0)}; // 上盖防滑定位唇边高度 (mm，0 为平盖)
 {label_params}
 {side_opening_parameters_text}
 $fn = 64;
 base_mount_points = [{base_mounts}];
 lid_mount_points = [{lid_mounts}];
+
+module rounded_box(w, d, h, r){{
+  rr = min(r, min(w, d)/2 - 0.1);
+  if (rr <= 0.05) {{
+    cube([w, d, h]);
+  }} else {{
+    hull(){{
+      for(dx=[rr, w-rr])
+        for(dy=[rr, d-rr])
+          translate([dx, dy, 0]) cylinder(h=h, r=rr);
+    }}
+  }}
+}}
 
 module side_opening_cutout(face, position, z, width, height, clearance){{
   cut_width = width + 2*clearance;
@@ -305,8 +322,8 @@ module side_opening_cutout(face, position, z, width, height, clearance){{
 
 module base_part(){{
   difference(){{
-    cube([inner_width+2*wall, inner_depth+2*wall, inner_height+floor]);
-    translate([wall,wall,floor]) cube([inner_width, inner_depth, inner_height+1]);
+    rounded_box(inner_width+2*wall, inner_depth+2*wall, inner_height+floor, corner_radius);
+    translate([wall,wall,floor]) rounded_box(inner_width, inner_depth, inner_height+1, max(0, corner_radius - wall));
 {side_opening_calls_text}
   }}
   for(p=base_mount_points)
@@ -319,10 +336,29 @@ module base_part(){{
 module lid_cutouts(){{
   for(p=lid_mount_points)
     translate([wall+inner_width/2+p[0], wall+inner_depth/2-p[1], -.1])
-      cylinder(h=lid+.2, d=lid_hole_diameter);
+      cylinder(h=lid+lid_lip+.2, d=lid_hole_diameter);
 {feature_cutters_text}
 }}
-module cover_part(){{difference(){{cube([inner_width+2*wall, inner_depth+2*wall, lid]);lid_cutouts();}}}}
+module cover_part(){{
+  difference(){{
+    union(){{
+      rounded_box(inner_width+2*wall, inner_depth+2*wall, lid, corner_radius);
+      if (lid_lip > 0.05) {{
+        lip_gap = 0.25;
+        lip_t = 1.6;
+        lip_w = inner_width - 2*lip_gap;
+        lip_d = inner_depth - 2*lip_gap;
+        translate([wall+lip_gap, wall+lip_gap, lid])
+          difference(){{
+            rounded_box(lip_w, lip_d, lid_lip, max(0, corner_radius - wall - lip_gap));
+            translate([lip_t, lip_t, -0.1])
+              rounded_box(lip_w - 2*lip_t, lip_d - 2*lip_t, lid_lip + 0.2, max(0, corner_radius - wall - lip_gap - lip_t));
+          }}
+      }}
+    }}
+    lid_cutouts();
+  }}
+}}
 {label_module}
 if (part == "base") base_part();
 if (part == "lid") {{

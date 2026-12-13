@@ -9,10 +9,12 @@ from typing import Any
 if __package__ in {None, ""}:  # Allow direct execution from a checked-out release folder.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from chatmaker.catalog import get_catalog_record
+    from chatmaker.cli_json import load_json_object
     from chatmaker.knowledge_semantics import BOARD_IDS as KNOWLEDGE_BOARD_IDS
     from chatmaker.sim_catalog import load_catalog as load_sim_catalog
 else:
     from .catalog import get_catalog_record
+    from .cli_json import load_json_object
     from .knowledge_semantics import BOARD_IDS as KNOWLEDGE_BOARD_IDS
     from .sim_catalog import load_catalog as load_sim_catalog
 
@@ -312,12 +314,11 @@ def execute_request(request: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Route structured ChatMaker project intent.")
-    parser.add_argument("--request-json", required=True)
+    parser.add_argument("--request-json", default=None, help="JSON request object or '-' for stdin.")
+    parser.add_argument("--request-file", default=None, help="UTF-8 JSON file path (safe on Windows PowerShell).")
     args = parser.parse_args(argv)
     try:
-        request = json.loads(args.request_json)
-        if not isinstance(request, dict):
-            raise ValueError("request must be an object")
+        request = load_json_object(inline_json=args.request_json, file_path=args.request_file)
         result = execute_request(request)
     except Exception as exc:
         result = {

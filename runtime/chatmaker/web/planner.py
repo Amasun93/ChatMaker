@@ -5,6 +5,7 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from ..cli_json import load_json_object
 from .directions import DesignDirection, suggest_directions, validate_advanced_flag
 
 
@@ -77,23 +78,28 @@ def plan_creative_brief(
     )
 
 
-def _brief_from_json(value: str) -> CreativeBrief:
-    payload: dict[str, Any] = json.loads(value)
+def _brief_from_args(brief_json: str | None, brief_file: str | None) -> CreativeBrief:
+    payload: dict[str, Any] = load_json_object(
+        inline_json=brief_json,
+        file_path=brief_file,
+        arg_name="--brief-json",
+    )
     return CreativeBrief(**payload)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Clarify a ChatWeb creative brief and return curated directions."
     )
-    parser.add_argument("--brief-json", required=True)
+    parser.add_argument("--brief-json", default=None, help="JSON brief object or '-' for stdin.")
+    parser.add_argument("--brief-file", default=None, help="UTF-8 JSON brief file path.")
     parser.add_argument(
         "--advanced",
         action="store_true",
         help="Explicitly include the expanded direction catalog.",
     )
-    args = parser.parse_args()
-    result = plan_creative_brief(_brief_from_json(args.brief_json), advanced=args.advanced)
+    args = parser.parse_args(argv)
+    result = plan_creative_brief(_brief_from_args(args.brief_json, args.brief_file), advanced=args.advanced)
     print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
     return 0
 

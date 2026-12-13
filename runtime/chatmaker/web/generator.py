@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from ..cli_json import load_json_object
 from .directions import DesignDirection, suggest_directions
 from .game_templates import render_game
 from .premium_templates import render_mission_console, render_spatial_glass
@@ -196,17 +197,22 @@ def generate_single_file(
     )
 
 
-def _request_from_json(value: str) -> WebProjectRequest:
-    payload: dict[str, Any] = json.loads(value)
+def _request_from_args(request_json: str | None, request_file: str | None) -> WebProjectRequest:
+    payload: dict[str, Any] = load_json_object(
+        inline_json=request_json,
+        file_path=request_file,
+        arg_name="--request-json",
+    )
     return WebProjectRequest(**payload)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate one self-contained ChatWeb HTML file.")
-    parser.add_argument("--request-json", required=True)
+    parser.add_argument("--request-json", default=None, help="JSON request object or '-' for stdin.")
+    parser.add_argument("--request-file", default=None, help="UTF-8 JSON file path (safe on Windows PowerShell).")
     parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    result = generate_single_file(_request_from_json(args.request_json), args.output)
+    args = parser.parse_args(argv)
+    result = generate_single_file(_request_from_args(args.request_json, args.request_file), args.output)
     print(json.dumps({**asdict(result), "path": str(result.path)}, ensure_ascii=False, indent=2))
     return 0
 

@@ -10,9 +10,36 @@ import subprocess
 import sys
 from typing import Any, Callable, Mapping, Sequence
 
+from ..installers import downloads
 
-OFFICIAL_DOWNLOAD_URL = "https://openscad.org/downloads.html"
-WINGET_PACKAGE_ID = "OpenSCAD.OpenSCAD"
+
+_DEFAULT_DOWNLOAD_URL = "https://openscad.org/downloads.html"
+_DEFAULT_WINGET_ID = "OpenSCAD.OpenSCAD"
+
+
+def load_openscad_tool_spec() -> tuple[str, str]:
+    """Load maintained OpenSCAD URL and WinGet ID from runtime_sources.json."""
+    url = _DEFAULT_DOWNLOAD_URL
+    winget_id = _DEFAULT_WINGET_ID
+    try:
+        registry = downloads.load_runtime_sources()
+        desktop = registry.get("desktop_tools")
+        entry = desktop.get("openscad") if isinstance(desktop, dict) else None
+        if isinstance(entry, dict):
+            if str(entry.get("winget_package_id") or "").strip():
+                winget_id = str(entry["winget_package_id"]).strip()
+            sources = entry.get("sources")
+            if isinstance(sources, list):
+                for item in sources:
+                    if isinstance(item, Mapping) and str(item.get("url") or "").strip():
+                        url = str(item["url"]).strip()
+                        break
+    except Exception:
+        pass
+    return url, winget_id
+
+
+OFFICIAL_DOWNLOAD_URL, WINGET_PACKAGE_ID = load_openscad_tool_spec()
 _VERSION_PATTERN = re.compile(r"OpenSCAD(?:\s+version)?\s+([^\s]+)", re.IGNORECASE)
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]

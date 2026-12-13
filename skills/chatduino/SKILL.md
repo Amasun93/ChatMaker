@@ -40,7 +40,7 @@ For existing Windows AVR projects that depend on Mind+ libraries, `chatmaker-avr
 
 ChatMaker Knowledge is shared board guidance, not a second catalog. Use it to read safety, pin, toolchain, and troubleshooting context while preserving canonical facts, IDs, wiring, and verification objects from the checked-in packs.
 
-Read [beginner-hardware-contract.md](references/beginner-hardware-contract.md) whenever producing wiring or code. Read [verification-gates.md](references/verification-gates.md) before any success claim.
+Read [beginner-hardware-contract.md](references/beginner-hardware-contract.md) whenever producing wiring or code. Read [debugging-and-robust-firmware.md](references/debugging-and-robust-firmware.md) before writing multi-module firmware or fixing compile/upload/serial failures. Read [verification-gates.md](references/verification-gates.md) before any success claim.
 
 ## Surface reusable field learning
 
@@ -69,7 +69,7 @@ Read [nano-board-and-pins.md](references/nano-board-and-pins.md) and [nano-wirin
 
 - 只有一个高置信度有线 Nano 时才自动选择端口；蓝牙端口必须排除，多个候选必须让用户选择。
 - 编译通过且没有检测到硬件时，提示接入 Nano 后自动上传，不等待老师额外确认，也不能报告烧录成功。
-- 编译失败时只修改完整程序，最多自动修改并重试 2 次。
+- 编译失败时必须先按 [debugging-and-robust-firmware.md](references/debugging-and-robust-firmware.md) 的四步根因排错法读取首条报错并做单变量修复（修改完整程序，最多自动修改并重试 2 次）；多模块程序默认使用非阻塞 `millis()`、I2C 超时防锁死与 `F("...")` 节俭内存写法。
 - 串口统一使用 `chatmaker-serial` JSONL 会话的 `list/open/read/expect/write/close` 动作。
 - 烧录前关闭占用目标串口的会话。旧项目使用 `chatmaker-nano` 兼容入口时，`compile-upload` 会尝试暂停并恢复该入口管理的串口会话。
 - 串口没有输出、只出现启动文字或模拟数据，都不能升级为实物效果已验证。

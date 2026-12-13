@@ -60,6 +60,7 @@ EXPECTED_COMMANDS = {
     "chatmaker-web-playground",
     "chatmaker-web-preview",
     "chatmaker-web-embed",
+    "chatmaker-web-audit",
     "chatmaker-pack",
     "chatmaker-knowledge",
     "chatmaker-feedback",

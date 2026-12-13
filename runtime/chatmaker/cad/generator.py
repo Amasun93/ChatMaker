@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from typing import Any, Iterable
 
+from ..cli_json import load_json_object
 from . import openscad_runtime
 from .fabrication import get_fabrication_profile, list_fabrication_profiles
 from .profiles import get_component_profile, get_profile, list_profiles
@@ -192,6 +193,42 @@ document.querySelectorAll("button[data-kind]").forEach(button=>button.addEventLi
     return template.replace("__PROJECT__", html.escape(project_name)).replace("__PROJECT_JS__", json.dumps(project_name)[1:-1]).replace("__PROFILE_JSON__", profile_json).replace("__GEOMETRY_JSON__", geometry_json)
 
 
+def _profile_from_pcb_handoff(request: dict[str, Any]) -> dict[str, Any] | None:
+    raw = request.get("pcb_handoff")
+    handoff_file = request.get("pcb_handoff_file")
+    if raw is None and handoff_file:
+        raw = json.loads(Path(str(handoff_file)).expanduser().read_text(encoding="utf-8-sig"))
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("pcb_handoff_must_be_object")
+    handoff = raw.get("cad_handoff") if isinstance(raw.get("cad_handoff"), dict) else raw
+    width = float(handoff["board_width_mm"])
+    height = float(handoff["board_height_mm"])
+    holes = []
+    for item in handoff.get("mounting_holes", []) or []:
+        if not isinstance(item, dict):
+            continue
+        holes.append({
+            "x": round(float(item["x"]) - width / 2.0, 4),
+            "y": round(float(item["y"]) - height / 2.0, 4),
+            "diameter": float(item.get("diameter_mm") or item.get("diameter") or 3.2),
+        })
+    board_name = str(raw.get("project_name") or handoff.get("project_name") or request.get("project_name") or "Custom PCB").strip()
+    return {
+        "schema_version": "1.0",
+        "kind": "mechanical-profile",
+        "board_id": str(request.get("board_id") or "custom-pcb-handoff").strip() or "custom-pcb-handoff",
+        "name": board_name,
+        "revision": f"{width:g}x{height:g}mm ChatPCB Handoff",
+        "units": "mm",
+        "outline": {"shape": "rectangle", "width": width, "depth": height},
+        "mounting": {"holes": holes},
+        "edge_connectors": handoff.get("edge_connectors") or [],
+        "verification": {"source_reviewed": "verified", "physical_fit": "unverified"},
+    }
+
+
 def generate_project(request: dict[str, Any]) -> dict[str, Any]:
     board_id = str(request.get("board_id", ""))
     mode = str(request.get("mode", "mounting-plate"))
@@ -202,6 +239,21 @@ def generate_project(request: dict[str, Any]) -> dict[str, Any]:
     parameters = request.get("parameters", {})
     if not isinstance(parameters, dict):
         return {"success": False, "error": "parameters_must_be_object"}
+    pcb_profile = _profile_from_pcb_handoff(request)
+    if pcb_profile is not None:
+        if "hole_diameter" not in parameters and pcb_profile["mounting"]["holes"]:
+            parameters = {
+                **parameters,
+                "hole_diameter": max(float(h["diameter"]) for h in pcb_profile["mounting"]["holes"]),
+            }
+        if mode == "chat3d" and "side_openings" not in parameters and pcb_profile.get("edge_connectors"):
+            parameters = {
+                **parameters,
+                "side_openings": [
+                    {"face": "left", "position": 0.0, "z": 10.0, "width": 16.0, "height": 9.0, "label": "USB / 供电出口"}
+                ],
+            }
+        request = {**request, "parameters": parameters}
     design_kind = str(parameters.get("design_kind", "enclosure")).strip() or "enclosure"
     if mode == "chat3d" and design_kind == "nameplate":
         from . import nameplate
@@ -213,7 +265,9 @@ def generate_project(request: dict[str, Any]) -> dict[str, Any]:
     if mode == "chat3d" and design_kind in {"gear_pair", "rack_and_pinion"}:
         from . import mechanics
 
-        if board_id:
+        if pcb_profile is not None:
+            profile = pcb_profile
+        elif board_id:
             loaded = get_profile(board_id)
             if not loaded.get("success"):
                 return loaded
@@ -224,9 +278,12 @@ def generate_project(request: dict[str, Any]) -> dict[str, Any]:
             return mechanics.generate(request, profile, output_dir, project_name)
         except (OSError, ValueError) as exc:
             return {"success": False, "error": "cad_generation_failed", "detail": str(exc)}
-    loaded = get_profile(board_id)
-    if not loaded.get("success"):
-        return loaded
+    if pcb_profile is not None:
+        loaded = {"success": True, "profile": pcb_profile}
+    else:
+        loaded = get_profile(board_id)
+        if not loaded.get("success"):
+            return loaded
     if mode == "chat3d":
         from . import chat3d
         try:
@@ -323,12 +380,11 @@ def execute_request(request: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate a ChatCAD Alpha parameterized maker model.")
-    parser.add_argument("--request-json", required=True)
+    parser.add_argument("--request-json", default=None, help="JSON request object or '-' for stdin.")
+    parser.add_argument("--request-file", default=None, help="UTF-8 JSON request file path.")
     args = parser.parse_args(argv)
     try:
-        request = json.loads(args.request_json)
-        if not isinstance(request, dict):
-            raise ValueError("request must be an object")
+        request = load_json_object(inline_json=args.request_json, file_path=args.request_file)
         result = execute_request(request)
     except Exception as exc:
         result = {"success": False, "error": "cad_request_failed", "detail": f"{type(exc).__name__}: {exc}"}
