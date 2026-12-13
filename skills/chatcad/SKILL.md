@@ -53,3 +53,11 @@ Read [makerlab-fonts.md](references/makerlab-fonts.md) for sources and evidence 
 - Keep `model_generated`, `file_opened`, and `physical_fit` separate. Browser preview and successful export do not prove that a fabrication program opened the file or that the real part fits.
 
 Read [verification.md](references/verification.md) when reporting dimensions, fit, or fabrication readiness.
+
+## Custom OpenSCAD structures beyond standard templates
+
+For complex bespoke designs beyond standard MakerLab presets (flexible TPU lattices, integrated snap/strap locks, compliant hinges, ergonomic multi-part plates), apply progressive disclosure and never guess printability from code alone:
+
+- Read [fdm-tpu-design-rules.md](references/fdm-tpu-design-rules.md) for 0.4 mm perimeter multiples, 45-degree support-free chamfers/teardrops, rigid vs. TPU clearances, and cord/hinge reliability rules.
+- Read [advanced-openscad-craft.md](references/advanced-openscad-craft.md) for native OpenSCAD 2021.01 workflows (without external libraries), Customizer groups, smooth `offset`/`hull` shaping, and `>= 0.5 mm` boolean overlaps.
+- Read [visual-qa-protocol.md](references/visual-qa-protocol.md) and run `python scripts/verify_stl_manifold.py <export.stl>` plus multi-angle OpenSCAD PNG inspection before declaring a custom STL ready for slicing.
