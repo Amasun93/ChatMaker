@@ -2172,5 +2172,53 @@
         }
       }
     }
+  },
+  "desktop_tools": {
+    "lceda_pro": {
+      "display_name": "嘉立创 EDA 专业版 (JLCEDA Pro)",
+      "min_supported_version": "4.1.70",
+      "verified_version": "4.1.128",
+      "last_verified_date": "2026-12-13",
+      "approx_installer_size_mb": "200-400",
+      "login_required_for_design": false,
+      "login_required_for_order": true,
+      "recommended_mode": "HALF_OFFLINE",
+      "domestic_download_note": "国内本土官网 CDN 直连，约 200-400MB 安装包在常规宽带下通常数十秒至 1-2 分钟即可下载完成。",
+      "install_guide_steps": [
+        "打开官方下载页，选择【专业版】桌面客户端下载（不要下网页版或旧标准版）。",
+        "按向导安装并记住安装目录；首次启动时选择【半离线模式】，无需登录账号即可本地画板、检 DRC 与导出 Gerber。",
+        "安装完成后回到这里确认，ChatPCB 将自动接管检测、画板与核验（仅在最后打开在线下单页时才需登录嘉立创账号）。"
+      ],
+      "sources": [
+        {
+          "id": "lceda-cn-official",
+          "kind": "domestic_official",
+          "region": "mainland",
+          "url": "https://lceda.cn/page/download"
+        },
+        {
+          "id": "easyeda-global-official",
+          "kind": "official_fallback",
+          "region": "international",
+          "url": "https://easyeda.com/page/download"
+        }
+      ],
+      "maintenance_notes": "嘉立创升级 CLI 最低兼容版本或变更官方下载入口时，只需更新本节点链接与 verified_version，并运行 tests/test_chatpcb.py 核验。"
+    },
+    "openscad": {
+      "display_name": "OpenSCAD",
+      "winget_package_id": "OpenSCAD.OpenSCAD",
+      "login_required": false,
+      "last_verified_date": "2026-12-13",
+      "sources": [
+        {
+          "id": "openscad-official",
+          "kind": "official_fallback",
+          "region": "global",
+          "url": "https://openscad.org/downloads.html"
+        }
+      ],
+      "maintenance_notes": "ChatCAD 本地 3D 渲染伴侣工具官方下载入口。"
+    }
   }
 }

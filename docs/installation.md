@@ -90,6 +90,7 @@ chatmaker-mpython --request-json '{"action":"doctor"}'
 chatmaker-unihiker --request-json '{"action":"check_project","project":"<project-folder>"}'
 chatmaker-serial
 chatmaker-cad --request-json '{"action":"openscad-status"}'
+chatmaker-pcb --request-json '{"action":"eda-status"}'
 ```
 
 AI 工作区如果具备本地命令执行能力，就直接调用这些 CLI；不再维护第二套 MCP 调用名称。
@@ -175,21 +176,19 @@ bootstrap 会在用户目录保存轻量位置记录 `.chatmaker-location.json`�
 
 便携 Python 和 Node.js 不提交进 Git 历史，而是按固定清单下载到项目目录；第三方包的版本、来源、大小、SHA-256 和许可证仍应随发布记录保留。OpenSCAD 和大型板卡工具链继续按真实功能需要单独准备。
 
-## OpenSCAD 边界
+## OpenSCAD 与嘉立创 EDA 专业版（可选桌面伴侣工具维护清单）
 
-生成 OpenSCAD 代码不要求本机安装 OpenSCAD；本地真实渲染或导出 STL 才需要。检查命令为：
+生成 OpenSCAD 代码或 L1 零安装电路方案不要求安装桌面软件；需要本地真实渲染 STL 或输出 `.eprj3`/Gerber 打样文件时才需要对应工具。二者的官方下载入口、最低兼容版本与安装指引统一登记在 `runtime/chatmaker/installers/runtime_sources.json` 的 `desktop_tools` 节点中：
 
-```powershell
-chatmaker-cad --request-json '{"action":"openscad-status"}'
-```
-
-自动安装必须先取得用户明确同意，随后才可运行：
+- **OpenSCAD**（`desktop_tools.openscad`）：检查命令 `chatmaker-cad --request-json '{"action":"openscad-status"}'`；自动安装须先取得用户明确同意，随后才可运行：
 
 ```powershell
 chatmaker-cad --request-json '{"action":"openscad-prepare","allow_install":true}'
 ```
 
 当前 OpenSCAD 仍使用官方 WinGet 包 `OpenSCAD.OpenSCAD`；最小 Python 运行包已经改为项目内、国内镜像优先。便携 OpenSCAD 仍是后续独立任务；安装 OpenSCAD 只能解决“缺少渲染器”，不能修复几何代码本身的错误。
+
+- **嘉立创 EDA 专业版**（`desktop_tools.lceda_pro`）：只读检测命令 `chatmaker-pcb --request-json '{"action":"eda-status"}'`（要求 `>= 4.1.70`）。国内本土官网 CDN 直连，安装包约 200~400 MB、常规宽带下载很快；首次启动选**半离线模式（`HALF_OFFLINE`）**即可免登录在本地画板、查 DRC 和导出制造文件（仅最后打开在线下单页时才需登录账号）。未安装时不静默下载，先显式询问用户是否需要安装，并附官方下载入口与 3 步安装指引。
 
 ## 检查和更新 ChatMaker
 

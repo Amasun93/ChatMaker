@@ -21,7 +21,7 @@ Keep zero-install classroom planning strictly separated from local EDA execution
    - Summarize the confirmed plan and ask once for missing design choices that change the board. Generate the beginner-friendly HTML review card with `render-pinout-card` when helpful.
 2. **L2: Local real-board generation (only when the user asks to build real `.eprj3` / Gerber files)**
    - Run `chatmaker-pcb --request-json '{"action":"eda-status"}'` first (read-only).
-   - If `ready=false` (no JLCEDA Pro / EasyEDA Pro `>= v4.1.70` found), **stop immediately** and present the returned `user_prompt` asking explicitly whether the user wants to download and install the free third-party desktop client from the official site (`https://lceda.cn/page/download` or `https://easyeda.com/page/download`). Never download or install software silently.
+   - If `ready=false` (no JLCEDA Pro / EasyEDA Pro `>= v4.1.70` found), **stop immediately** and present the returned `user_prompt`, `download_urls`, and `install_guide` (explicitly noting it is free, ~200–400 MB with fast mainland official CDN download, and runs design/DRC/Gerber exports **without logging in** under `HALF_OFFLINE` mode; only online ordering requires logging in). Never download or install software silently. Maintained download links and minimum version bounds live in `runtime/chatmaker/installers/runtime_sources.json` (`desktop_tools.lceda_pro`).
    - If `ready=true`, drive the local client via its CLI (`lceda-pro` / `easyeda-pro`, preferring `--headless true` for clean builds) following [lceda-pro-playbook.md](references/lceda-pro-playbook.md).
 
 ## Optional external high-precision routing engine

@@ -11,21 +11,21 @@ import subprocess
 import sys
 from typing import Any, Callable, Mapping, Sequence
 
+from chatmaker.installers import downloads
+
 from .audit_bom_cpl import audit_bom_cpl
 from .audit_gerber import audit_gerber
 
 
-MIN_SUPPORTED_VERSION = (4, 1, 70)
-JLC_DOWNLOAD_URL = "https://lceda.cn/page/download"
-EASYEDA_DOWNLOAD_URL = "https://easyeda.com/page/download"
+_DEFAULT_MIN_SUPPORTED_VERSION = (4, 1, 70)
+_DEFAULT_JLC_DOWNLOAD_URL = "https://lceda.cn/page/download"
+_DEFAULT_EASYEDA_DOWNLOAD_URL = "https://easyeda.com/page/download"
+_DEFAULT_INSTALL_GUIDE_STEPS = [
+    "打开官方下载页，选择【专业版】桌面客户端下载（不要下网页版或旧标准版）。",
+    "按向导安装并记住安装目录；首次启动时选择【半离线模式】，无需登录账号即可本地画板、检 DRC 与导出 Gerber。",
+    "安装完成后回到这里确认，ChatPCB 将自动接管检测、画板与核验（仅在最后打开在线下单页时才需登录嘉立创账号）。",
+]
 _VERSION_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)")
-
-Runner = Callable[..., subprocess.CompletedProcess[str]]
-Which = Callable[[str], str | None]
-
-
-def _run(command: Sequence[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, **kwargs)
 
 
 def _parse_version_tuple(text: str) -> tuple[int, int, int] | None:
@@ -33,6 +33,69 @@ def _parse_version_tuple(text: str) -> tuple[int, int, int] | None:
     if not match:
         return None
     return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+
+
+def load_lceda_tool_spec() -> dict[str, Any]:
+    """Load maintained JLCEDA Pro download URLs, version bounds, and setup guide."""
+    fallback = {
+        "display_name": "嘉立创 EDA 专业版 (JLCEDA Pro)",
+        "min_supported_version": "4.1.70",
+        "verified_version": "4.1.128",
+        "last_verified_date": "2026-12-13",
+        "approx_installer_size_mb": "200-400",
+        "login_required_for_design": False,
+        "login_required_for_order": True,
+        "recommended_mode": "HALF_OFFLINE",
+        "domestic_download_note": "国内本土官网 CDN 直连，约 200-400MB 安装包在常规宽带下通常数十秒至 1-2 分钟即可下载完成。",
+        "install_guide_steps": list(_DEFAULT_INSTALL_GUIDE_STEPS),
+        "sources": [
+            {"id": "lceda-cn-official", "kind": "domestic_official", "region": "mainland", "url": _DEFAULT_JLC_DOWNLOAD_URL},
+            {"id": "easyeda-global-official", "kind": "official_fallback", "region": "international", "url": _DEFAULT_EASYEDA_DOWNLOAD_URL},
+        ],
+    }
+    try:
+        registry = downloads.load_runtime_sources()
+        desktop = registry.get("desktop_tools")
+        entry = desktop.get("lceda_pro") if isinstance(desktop, dict) else None
+        if isinstance(entry, dict):
+            merged = dict(fallback)
+            merged.update(entry)
+            return merged
+    except Exception:
+        pass
+    return fallback
+
+
+def _resolve_urls_and_version(spec: Mapping[str, Any]) -> tuple[tuple[int, int, int], str, str]:
+    min_ver = _parse_version_tuple(str(spec.get("min_supported_version") or "")) or _DEFAULT_MIN_SUPPORTED_VERSION
+    mainland = _DEFAULT_JLC_DOWNLOAD_URL
+    international = _DEFAULT_EASYEDA_DOWNLOAD_URL
+    sources = spec.get("sources")
+    if isinstance(sources, list):
+        for src in sources:
+            if not isinstance(src, Mapping):
+                continue
+            url = str(src.get("url") or "").strip()
+            region = str(src.get("region") or "").strip().lower()
+            src_id = str(src.get("id") or "").strip().lower()
+            if not url:
+                continue
+            if region == "mainland" or "lceda" in src_id:
+                mainland = url
+            elif region == "international" or "easyeda" in src_id:
+                international = url
+    return min_ver, mainland, international
+
+
+_INITIAL_SPEC = load_lceda_tool_spec()
+MIN_SUPPORTED_VERSION, JLC_DOWNLOAD_URL, EASYEDA_DOWNLOAD_URL = _resolve_urls_and_version(_INITIAL_SPEC)
+
+Runner = Callable[..., subprocess.CompletedProcess[str]]
+Which = Callable[[str], str | None]
+
+
+def _run(command: Sequence[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(command, **kwargs)
 
 
 def _candidate_binaries(
@@ -81,12 +144,36 @@ def _candidate_binaries(
     return unique
 
 
-def _explicit_install_prompt() -> str:
+def _build_install_guide(spec: Mapping[str, Any], mainland_url: str, international_url: str) -> dict[str, Any]:
+    steps_raw = spec.get("install_guide_steps")
+    steps = [str(item) for item in steps_raw if str(item).strip()] if isinstance(steps_raw, list) else list(_DEFAULT_INSTALL_GUIDE_STEPS)
+    return {
+        "source_registry_key": "desktop_tools.lceda_pro",
+        "display_name": str(spec.get("display_name") or "嘉立创 EDA 专业版 (JLCEDA Pro)"),
+        "verified_version": str(spec.get("verified_version") or "4.1.128"),
+        "last_verified_date": str(spec.get("last_verified_date") or "2026-12-13"),
+        "approx_installer_size_mb": str(spec.get("approx_installer_size_mb") or "200-400"),
+        "recommended_mode": str(spec.get("recommended_mode") or "HALF_OFFLINE"),
+        "login_required_for_design": bool(spec.get("login_required_for_design", False)),
+        "login_required_for_order": bool(spec.get("login_required_for_order", True)),
+        "domestic_download_note": str(
+            spec.get("domestic_download_note")
+            or "国内本土官网 CDN 直连，约 200-400MB 安装包在常规宽带下通常数十秒至 1-2 分钟即可下载完成。"
+        ),
+        "download_urls": {"mainland": mainland_url, "international": international_url},
+        "steps": steps,
+    }
+
+
+def _explicit_install_prompt(spec: Mapping[str, Any] | None = None) -> str:
+    size_mb = str((spec or {}).get("approx_installer_size_mb") or "200-400")
     return (
         "接下来要把你的方案变成可以直接送去工厂打样的真实电路板文件（.eprj3 和 Gerber），\n"
-        "这需要电脑上额外安装一款免费的第三方桌面软件——【嘉立创 EDA 专业版】。\n\n"
+        "这需要电脑上额外安装一款免费的第三方桌面软件——【嘉立创 EDA 专业版】。\n"
+        f"• 免费且体积较小：约 {size_mb} MB，国内官网 CDN 直连下载通常一两分钟内即可完成；\n"
+        "• 画板免登录：安装后选【半离线模式】即可直接画板、查 DRC 和导出制造文件（仅最后点在线下单才需登录）。\n\n"
         "请问你需要现在去官方下载安装它吗？\n"
-        "A. 需要——我把官方免费下载入口和安装注意事项发给你（装好后我再接管画板与检查）；\n"
+        "A. 需要——我把官方免费下载入口和 3 步安装指引发给你（装好后我再接管画板与检查）；\n"
         "B. 暂时不用——我们继续留在零安装模式，先把电路清单、引脚表和板面布局图定稿，以后真要打板再装。"
     )
 
@@ -101,6 +188,8 @@ def eda_status(
     """Read-only probe for local JLCEDA Pro / EasyEDA Pro CLI >= 4.1.70."""
     platform_name = platform_name or sys.platform
     environ = environ if environ is not None else os.environ
+    spec = load_lceda_tool_spec()
+    min_supported_version, mainland_url, international_url = _resolve_urls_and_version(spec)
 
     found_any: dict[str, Any] | None = None
     for dist, candidate in _candidate_binaries(platform_name, environ, which):
@@ -145,7 +234,7 @@ def eda_status(
             except Exception:
                 run_mode = None
 
-        meets_min = version_tuple is not None and version_tuple >= MIN_SUPPORTED_VERSION
+        meets_min = version_tuple is not None and version_tuple >= min_supported_version
         record = {
             "success": True,
             "installed": True,
@@ -154,7 +243,7 @@ def eda_status(
             "executable": str(candidate),
             "version": version_text or None,
             "meets_min_version": meets_min,
-            "min_supported_version": ".".join(str(x) for x in MIN_SUPPORTED_VERSION),
+            "min_supported_version": ".".join(str(x) for x in min_supported_version),
             "run_mode": run_mode,
         }
         if record["ready"]:
@@ -162,10 +251,12 @@ def eda_status(
         if found_any is None:
             found_any = record
 
+    install_guide = _build_install_guide(spec, mainland_url, international_url)
     if found_any is not None:
         found_any["reason"] = "version_below_4_1_70_or_cli_unavailable"
-        found_any["download_urls"] = {"mainland": JLC_DOWNLOAD_URL, "international": EASYEDA_DOWNLOAD_URL}
-        found_any["user_prompt"] = _explicit_install_prompt()
+        found_any["download_urls"] = {"mainland": mainland_url, "international": international_url}
+        found_any["install_guide"] = install_guide
+        found_any["user_prompt"] = _explicit_install_prompt(spec)
         return found_any
 
     return {
@@ -176,11 +267,12 @@ def eda_status(
         "executable": None,
         "version": None,
         "meets_min_version": False,
-        "min_supported_version": ".".join(str(x) for x in MIN_SUPPORTED_VERSION),
+        "min_supported_version": ".".join(str(x) for x in min_supported_version),
         "run_mode": None,
         "reason": "lceda_pro_or_easyeda_pro_not_found",
-        "download_urls": {"mainland": JLC_DOWNLOAD_URL, "international": EASYEDA_DOWNLOAD_URL},
-        "user_prompt": _explicit_install_prompt(),
+        "download_urls": {"mainland": mainland_url, "international": international_url},
+        "install_guide": install_guide,
+        "user_prompt": _explicit_install_prompt(spec),
     }
 
 

@@ -136,3 +136,11 @@ ChatMaker（唯一入口）
    - 第 2 关：自动查登录态与 `customerCode`（通过 `eda.sys_Environment.getUserInfo()`，且非纯离线模式）；
    - 第 3 关：自动跑独立 `audit-gerber` / `audit-bom-cpl` 核验 10×10cm 免费券资格与扩展库换料费风险，并**诚实声明官方客户端 API 不开放账户余额与免费券余量查询**；
    - 第 4 关：仅在用户明确授权（`order_confirmed=true`）后，才调官方 `getPcbOrderUrl()` / `getSmtComponentsOrderUrl()` 返回已填好资料的下单页链接，由用户在网页核对余额与优惠券后亲自支付。
+
+---
+
+## 9. 路线拍板记录（2026-12-13 已确认）
+
+1. **Phase 1 首批样板形态**：锁定 **选项 A（开发板插槽扩展底板，`BLK-MCU-SOCKET`）**，优先服务课堂零贴片焊接需求。
+2. **L2 主力出板工具链**：锁定 **嘉立创 EDA 专业版（`lceda-pro`）**，国内官网直连下载快（约 200~400 MB），`HALF_OFFLINE` 半离线模式画板与导出 Gerber 均免登录；暂不引入 `tscircuit` 或重型 KiCad 主流程。
+3. **官方下载源长期维护机制**：将嘉立创 EDA 专业版（与 OpenSCAD）的官方下载链接、最低兼容版本、已验证版本与 3 步免登录安装指引统一纳入 `runtime/chatmaker/installers/runtime_sources.json` 的 `desktop_tools.lceda_pro` 节点，`eda_runtime.py` 动态读取，后续官网变更只需改此一处即可。

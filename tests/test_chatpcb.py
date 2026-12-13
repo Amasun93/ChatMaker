@@ -12,7 +12,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "runtime"))
 
+from chatmaker.installers import downloads  # noqa: E402
 from chatmaker.pcb import audit_bom_cpl, audit_gerber, copilot_status, eda_status, list_blocks, order_preflight, plan_board, render_pinout_card  # noqa: E402
+from chatmaker.pcb import eda_runtime  # noqa: E402
 from chatmaker.pcb.cli import execute_request  # noqa: E402
 from chatmaker.route import execute_request as route_execute  # noqa: E402
 
@@ -106,6 +108,27 @@ class ChatPCBTests(unittest.TestCase):
         self.assertFalse(missing["installed"])
         self.assertFalse(missing["ready"])
         self.assertIn("嘉立创 EDA 专业版", missing["user_prompt"])
+        self.assertIn("半离线", missing["user_prompt"])
+        self.assertIn("免登录", missing["user_prompt"])
+        guide = missing["install_guide"]
+        self.assertEqual(guide["source_registry_key"], "desktop_tools.lceda_pro")
+        self.assertEqual(guide["recommended_mode"], "HALF_OFFLINE")
+        self.assertFalse(guide["login_required_for_design"])
+        self.assertTrue(guide["login_required_for_order"])
+        self.assertGreaterEqual(len(guide["steps"]), 3)
+
+    def test_eda_runtime_loads_maintained_download_sources_from_registry(self):
+        registry = downloads.load_runtime_sources()
+        lceda_entry = registry["desktop_tools"]["lceda_pro"]
+        source_urls = {row["region"]: row["url"] for row in lceda_entry["sources"]}
+        self.assertEqual(eda_runtime.JLC_DOWNLOAD_URL, source_urls["mainland"])
+        self.assertEqual(eda_runtime.EASYEDA_DOWNLOAD_URL, source_urls["international"])
+        self.assertEqual(
+            ".".join(str(part) for part in eda_runtime.MIN_SUPPORTED_VERSION),
+            lceda_entry["min_supported_version"],
+        )
+        self.assertFalse(lceda_entry["login_required_for_design"])
+        self.assertEqual(lceda_entry["recommended_mode"], "HALF_OFFLINE")
 
         with tempfile.TemporaryDirectory() as tmp:
             fake_exe = Path(tmp) / "lceda-pro.exe"

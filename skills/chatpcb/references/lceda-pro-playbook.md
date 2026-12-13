@@ -1,6 +1,6 @@
 # 嘉立创 EDA 专业版 CLI（`lceda-pro`）实战避坑指南
 
-> 本手册沉淀自真实工程与多轮无头出板验证；实际 API 参数在执行前仍须用已安装客户端的 `doc api` 现场核对。
+> 本手册沉淀自真实工程与多轮无头出板验证；实际 API 参数在执行前仍须用已安装客户端的 `doc api` 现场核对。官方下载源、最低兼容版本与 3 步指引统一维护在 `runtime/chatmaker/installers/runtime_sources.json` → `desktop_tools.lceda_pro`；半离线模式（`HALF_OFFLINE`）下本地画板、DRC 与导出 Gerber 均免登录。
 
 ## 1. 常用只读与无头命令
 
