@@ -29,12 +29,14 @@ Keep zero-install planning and code generation strictly separated from local des
 ## Phone sensors & BLE hardware integration
 
 - **Phone sensors & permissions**: Check [phone-sensors-and-permissions.md](references/phone-sensors-and-permissions.md) before using `wx.getLocation`, `wx.openBluetoothAdapter`, `wx.getNFCAdapter`, `<camera>`, or `wx.getRecorderManager` so required `app.json` declarations and iOS/Android runtime prompts are never missed.
+- **Canvas 2D physics & visual craft**: When building gravity, tilt, shake, or physics-driven Mini Programs, read [canvas-physics-and-visual-craft.md](references/canvas-physics-and-visual-craft.md) first—reuse proven open-source physics kernels (such as `matter-js` headless), run a 300-frame Node zero-leak assertion on container walls before rendering, use real transparent image sprites instead of crude programmer primitives, and inspect rendered screenshots (`390×844` / `1440×900`) before claiming visual readiness.
 - **ESP32 / microcontroller BLE**: Follow [ble-hardware-contract.md](references/ble-hardware-contract.md) (Nordic UART Service `6E400001/0002/0003-B5A3-F393-E0A9-E50E24DCCA9E` + UTF-8 JSON-lines + 20-byte packet chunking) and coordinate firmware changes with `$chatduino`.
 
 ## References (load on demand)
 
 - Beginner account guide (`wx` AppID vs `gh_` raw ID, Test Account, Service Port, email rules): [onboarding-and-test-account.md](references/onboarding-and-test-account.md)
 - Phone sensors, permissions, `app.json` declarations & OS pitfalls: [phone-sensors-and-permissions.md](references/phone-sensors-and-permissions.md)
+- Canvas 2D DPR, `matter-js` leak-proof walls, iOS/Android accelerometer & visual gates: [canvas-physics-and-visual-craft.md](references/canvas-physics-and-visual-craft.md)
 - `ChatMini` ↔ `ChatDuino` BLE NUS protocol & ESP32 wiring contract: [ble-hardware-contract.md](references/ble-hardware-contract.md)
 - WeChat DevTools CLI (`cli.bat` / `cli`) troubleshooting & preview workflow: [devtools-cli-playbook.md](references/devtools-cli-playbook.md)
 
