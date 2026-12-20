@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ChatMaker — 一句话，像写网页一样开发硬件</title>
-  <meta name="description" content="ChatMaker 是开源 AI 硬件与造物引擎。通过四幕沉浸式模拟开发剧场，逐一体验对话式硬件编程、实时网页孪生、可拖拽旋转的真实 3D STL 模型与无板物理仿真。" />
+  <meta name="description" content="ChatMaker 是开源 AI 硬件与造物引擎。通过四幕过程可视化的模拟开发剧场，直观体验从代码生成、USB 烧录、在线网页、3D STL 建模到真实 C++ WASM 立体硬件仿真，并已适配 Arduino、ESP32 与主流科创课堂板卡。" />
   <meta name="theme-color" content="#FAF8F4" />
   <meta property="og:title" content="ChatMaker — 一句话，像写网页一样开发硬件" />
-  <meta property="og:description" content="左侧慢节奏真实对话确认目标，右侧实时弹出真机视频、在线网页、3D 模型与物理仿真。" />
+  <meta property="og:description" content="零基础也能看懂每一根线和每一行代码如何落地：编程烧录、在线网页、3D 建模打印与真机同源 WASM 立体仿真。" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/hero-workbench.jpg" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D1D1F'/%3E%3Crect x='8' y='8' width='7' height='7' rx='2' fill='%23FAF8F4'/%3E%3Crect x='17' y='8' width='7' height='7' rx='2' fill='%23D6845D'/%3E%3Crect x='8' y='17' width='16' height='7' rx='2' fill='%23FAF8F4' fill-opacity='0.82'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=v5_261220c" />
+  <link rel="stylesheet" href="styles.css?v=v6_261220b" />
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -32,7 +32,7 @@
         <a href="#ch-web" data-ch-nav="web">02 网页</a>
         <a href="#ch-cad" data-ch-nav="cad">03 建模</a>
         <a href="#ch-sim" data-ch-nav="sim">04 仿真</a>
-        <a href="#roadmap">规划</a>
+        <a href="#boards">支持板卡</a>
         <a href="#try">一分钟上手</a>
         <a href="#contact">联系大卫</a>
       </nav>
@@ -48,12 +48,12 @@
         <p class="eyebrow">ChatMaker · 开源 AI 硬件与造物引擎</p>
         <h1 class="hero-title">一句话，像写网页一样开发硬件。</h1>
         <p class="hero-subtitle">
-          以「桌面赛博鱼缸」为例，向下滚动四幕：看 AI 如何像工程师一样追问确认，再依次弹出真机视频、实时网页、可旋转 3D 模型与无板仿真。
+          不跳步、不魔法：以「桌面赛博鱼缸」为例，往下滑四幕，亲眼看懂 AI 如何一步步写代码、连线烧录、搭网页、拼外壳，并在浏览器里真跑 C++ 固件。
         </p>
         <div class="hero-cta-row">
           <a class="btn-primary" href="#try">复制口令给我的 Agent</a>
           <a class="link-quiet" href="#ch-duino">
-            <span>从第 01 幕开始体验</span>
+            <span>从第 01 幕开始看</span>
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -63,26 +63,20 @@
 
       <div class="container hero-media-wrap">
         <div class="hero-frame">
-          <img
-            src="assets/hero-workbench.jpg"
-            alt="ChatMaker 硬件开发桌面：微控制器主板、OLED 屏幕、3D 打印外壳与铜柱"
-            width="1344"
-            height="756"
-            fetchpriority="high"
-          />
+          <img src="assets/hero-workbench.jpg" alt="ChatMaker 硬件开发桌面：微控制器主板、OLED 屏幕、3D 打印外壳与铜柱" width="1344" height="756" fetchpriority="high" />
         </div>
       </div>
     </section>
 
-    <!-- Chapter 01: ChatDuino — Real Hardware Video -->
+    <!-- Chapter 01: ChatDuino — Board -> Code -> USB-C Flash -> Real Hardware Video -->
     <section class="chapter is-tinted" id="ch-duino" data-chapter="duino">
       <div class="container">
         <div class="ch-head">
           <div>
-            <p class="ch-kicker"><span class="ch-num">01</span> ChatDuino · 对话式硬件编程</p>
-            <h2 class="ch-title">先对齐引脚与交互，再生成固件直刷真机。</h2>
+            <p class="ch-kicker"><span class="ch-num">01</span> ChatDuino · 对话写固件并烧录</p>
+            <h2 class="ch-title">AI 写完代码，直接顺着数据线刷进芯片。</h2>
           </div>
-          <p class="ch-desc">左侧对话完成后，右侧弹出烧录后的 ESP-Mosaico 真机实拍。</p>
+          <p class="ch-desc">左侧对齐需求时，右侧同步演示「核对板卡 → 生成代码 → USB-C 烧录 → 点亮真机」。</p>
         </div>
 
         <div class="studio-window">
@@ -95,7 +89,7 @@
               </div>
               <div class="st-top-actions">
                 <button type="button" class="st-mini-action js-skip-chapter">看结果</button>
-                <button type="button" class="st-mini-action js-replay-chapter">重播</button>
+                <button type="button" class="st-mini-action js-replay-chapter">重播过程</button>
               </div>
               <div class="st-progress"><div class="st-progress-fill"></div></div>
             </div>
@@ -108,29 +102,76 @@
             </div>
           </div>
 
-          <div class="studio-stage is-dark-stage">
-            <div class="stage-standby">
-              <div class="standby-orb" aria-hidden="true"></div>
-              <p class="standby-title">等待左侧对话确认目标...</p>
-              <p class="standby-desc">确认硬件方案与交互细节后，这里会弹出烧录后的真机实拍。</p>
-              <button type="button" class="btn-skip-standby js-skip-chapter">跳过等待 · 直接看结果</button>
+          <div class="studio-stage is-dark-stage" data-beat="board">
+            <!-- Beat 1: Board Pin Match -->
+            <div class="proc-layer beat-board">
+              <span class="proc-kicker">Step 1 / 3 · 识别开发板与传感器</span>
+              <h3 class="proc-title">已自动核对 ESP-Mosaico 引脚与屏幕驱动</h3>
+              <div class="board-card-mock">
+                <div class="pin-spec"><span>主控芯片</span><strong>ESP32-S3 (N8R8)</strong></div>
+                <div class="pin-spec"><span>板载屏幕</span><strong>240×240 AMOLED</strong></div>
+                <div class="pin-spec"><span>敲击传感器</span><strong>QMI8658 六轴 IMU</strong></div>
+                <div class="pin-spec"><span>光学结构</span><strong>50mm K9 分光棱镜</strong></div>
+              </div>
+              <button type="button" class="proc-skip-btn js-skip-chapter">跳过动画 · 直接看真机</button>
             </div>
+
+            <!-- Beat 2: Code Stream & Compile -->
+            <div class="proc-layer beat-code">
+              <span class="proc-kicker">Step 2 / 3 · 生成真机 C++ 固件并编译</span>
+              <div class="code-panel-mock">
+                <div class="code-head">
+                  <span>AquariumEngine.h · ESP-Mosaico</span>
+                  <span class="code-ok">编译 0 报错 ✓</span>
+                </div>
+                <pre class="code-body"><span class="ck">void</span> <span class="cf">setTilt</span>(<span class="ck">float</span> rollG, <span class="ck">float</span> pitchG) {
+  targetAngle = asin(clampf(rollG * <span class="cn">1.12f</span>, <span class="cn">-1</span>, <span class="cn">1</span>));
+  sloshPitchV += pitchG * <span class="cn">1.6f</span>; <span class="cc">// 双轴阻尼晃水</span>
+}
+<span class="ck">void</span> <span class="cf">tapGlass</span>() {
+  emitWaterSplash(Half, <span class="cn">8</span>, <span class="ck">false</span>);
+  spawnHeartBurst(); <span class="cc">// 敲两下冒爱心</span>
+}</pre>
+              </div>
+              <button type="button" class="proc-skip-btn js-skip-chapter">跳过动画 · 直接看真机</button>
+            </div>
+
+            <!-- Beat 3: USB-C Hardware Flash Animation -->
+            <div class="proc-layer beat-flash">
+              <span class="proc-kicker">Step 3 / 3 · USB-C 串口烧录进芯片</span>
+              <h3 class="proc-title">无需手动装 IDE，自动连线写入固件</h3>
+              <div class="flash-rig">
+                <div class="rig-node">
+                  <div class="rig-icon" aria-hidden="true">💻</div>
+                  <strong>电脑 Agent</strong>
+                  <span>ChatDuino CLI</span>
+                </div>
+                <div class="usb-cable" aria-hidden="true"></div>
+                <div class="rig-node is-board">
+                  <div class="rig-icon" aria-hidden="true">🟦</div>
+                  <strong>ESP-Mosaico</strong>
+                  <span>USB-C · COM5</span>
+                </div>
+              </div>
+              <div class="flash-progress-wrap">
+                <div class="flash-meta">
+                  <span id="flashStatusMsg">正在连接串口 COM5...</span>
+                  <strong id="flashProgressPct">0%</strong>
+                </div>
+                <div class="flash-track"><div class="flash-fill" id="flashProgressBar"></div></div>
+              </div>
+              <button type="button" class="proc-skip-btn js-skip-chapter">跳过动画 · 直接看真机</button>
+            </div>
+
+            <!-- Final Real Artifact: Hardware Video -->
             <div class="stage-content" aria-hidden="true">
               <div class="stage-topbar is-dark">
-                <span class="stage-url">ESP-Mosaico · 编译 0 报错 · 已烧录</span>
+                <span class="stage-url">ESP-Mosaico · 编译 0 报错 · COM5 烧录成功</span>
                 <span class="stage-ext-link">真机实拍</span>
               </div>
               <div class="stage-body is-dark stage-video-wrap">
                 <div class="stage-phone">
-                  <video
-                    id="tankVideo"
-                    src="assets/cyber-fishtank.mp4"
-                    poster="assets/cyber-fishtank-poster.jpg"
-                    muted
-                    loop
-                    playsinline
-                    preload="metadata"
-                  ></video>
+                  <video id="tankVideo" src="assets/cyber-fishtank.mp4" poster="assets/cyber-fishtank-poster.jpg" muted loop playsinline preload="metadata"></video>
                   <div class="vid-btns">
                     <button type="button" class="vid-glass" id="toggleMuteBtn" aria-label="开启声音" aria-pressed="false">
                       <svg class="icon-muted" width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -155,18 +196,22 @@
             </div>
           </div>
         </div>
+        <div class="ch-next-row">
+          <span>点右上角「重播过程」可重新观看从代码编译到 USB-C 烧录的完整动画。</span>
+          <a class="ch-next-link" href="#ch-web">固件跑通了，下一步配个手机也能养的网页 ↓</a>
+        </div>
       </div>
     </section>
 
-    <!-- Chapter 02: ChatWeb — REAL Live Moving fish.idealab.chat Iframe -->
+    <!-- Chapter 02: ChatWeb — Wireframe -> Deploy -> Live fish.idealab.chat -->
     <section class="chapter" id="ch-web" data-chapter="web">
       <div class="container">
         <div class="ch-head">
           <div>
-            <p class="ch-kicker"><span class="ch-num">02</span> ChatWeb · 网页孪生后台</p>
-            <h2 class="ch-title">顺手搭出能实时动起来的在线养鱼台。</h2>
+            <p class="ch-kicker"><span class="ch-num">02</span> ChatWeb · 顺手配好在线网页</p>
+            <h2 class="ch-title">从线框骨架到域名上线，全由对话完成。</h2>
           </div>
-          <p class="ch-desc">不是静态截图，右侧直接内嵌真实在线运行的 fish.idealab.chat。</p>
+          <p class="ch-desc">左侧确认玩法后，右侧自动搭骨架、挂地址部署，并无缝切入真实可点的 fish.idealab.chat。</p>
         </div>
 
         <div class="studio-window">
@@ -179,7 +224,7 @@
               </div>
               <div class="st-top-actions">
                 <button type="button" class="st-mini-action js-skip-chapter">看结果</button>
-                <button type="button" class="st-mini-action js-replay-chapter">重播</button>
+                <button type="button" class="st-mini-action js-replay-chapter">重播过程</button>
               </div>
               <div class="st-progress"><div class="st-progress-fill"></div></div>
             </div>
@@ -192,13 +237,45 @@
             </div>
           </div>
 
-          <div class="studio-stage is-dark-stage">
-            <div class="stage-standby">
-              <div class="standby-orb" aria-hidden="true"></div>
-              <p class="standby-title">等待左侧对话确认网页方案...</p>
-              <p class="standby-desc">确认功能范围后，这里会接入真实在线运行的网页孪生。</p>
-              <button type="button" class="btn-skip-standby js-skip-chapter">跳过等待 · 直接看结果</button>
+          <div class="studio-stage is-dark-stage" data-beat="wireframe">
+            <!-- Beat 1: Wireframe Skeleton -->
+            <div class="proc-layer beat-wireframe">
+              <span class="proc-kicker">Step 1 / 2 · 组装页面线框骨架</span>
+              <div class="wf-browser">
+                <div class="wf-bar">
+                  <i class="wf-dot"></i><i class="wf-dot"></i><i class="wf-dot"></i>
+                  <div class="wf-addr"><span>localhost:preview</span></div>
+                </div>
+                <div class="wf-grid">
+                  <div class="wf-box is-tall"><strong>实时像素鱼缸主屏</strong><span class="wf-chip">Canvas 60fps</span></div>
+                  <div class="wf-box is-tall"><strong>鱼群状态栏</strong><span class="wf-chip">饱食 / 健康 / 亲密</span></div>
+                  <div class="wf-box is-wide"><span>底部互动栏：投喂 · 图鉴 · 商城</span><span class="wf-chip">6 位配对码</span></div>
+                </div>
+              </div>
+              <button type="button" class="proc-skip-btn js-skip-chapter">跳过动画 · 直接体验网页</button>
             </div>
+
+            <!-- Beat 2: Deploying Live URL -->
+            <div class="proc-layer beat-deploy">
+              <span class="proc-kicker">Step 2 / 2 · 打包并部署 HTTPS 域名</span>
+              <div class="wf-browser">
+                <div class="wf-bar">
+                  <i class="wf-dot"></i><i class="wf-dot"></i><i class="wf-dot"></i>
+                  <div class="wf-addr">
+                    <span id="deployUrlTyped">正在分配域名...</span>
+                    <span class="wf-live-tag" id="deployLiveBadge">LIVE ✓</span>
+                  </div>
+                </div>
+                <div class="wf-grid">
+                  <div class="wf-box is-wide"><span>1. 构建前后端静态资源</span><span class="wf-chip">完成 ✓</span></div>
+                  <div class="wf-box is-wide"><span>2. 接通桌面硬件无线同步接口</span><span class="wf-chip">完成 ✓</span></div>
+                  <div class="wf-box is-wide"><span>3. 正在切入真实在线鱼缸...</span><span class="wf-chip">HTTPS</span></div>
+                </div>
+              </div>
+              <button type="button" class="proc-skip-btn js-skip-chapter">跳过动画 · 直接体验网页</button>
+            </div>
+
+            <!-- Final Real Artifact: Live fish.idealab.chat Iframe -->
             <div class="stage-content" aria-hidden="true">
               <div class="stage-topbar is-dark">
                 <span class="stage-url">fish.idealab.chat · 实时运行中</span>
@@ -211,24 +288,28 @@
                 </div>
               </div>
               <div class="stage-bottom-note">
-                <span>实时交互网页 · 可直接点选投喂、切图鉴与商城</span>
+                <span>真实线上网页 · 可直接点选投喂、切图鉴与商城</span>
                 <a class="stage-ext-link" href="https://fish.idealab.chat/" target="_blank" rel="noopener noreferrer">独立窗口体验 ↗</a>
               </div>
             </div>
           </div>
         </div>
+        <div class="ch-next-row">
+          <span>不是静态截图，上方鱼群和菜单都可以直接点击互动。</span>
+          <a class="ch-next-link" href="#ch-cad">网页上线了，下一步零基础造出能打印的外壳 ↓</a>
+        </div>
       </div>
     </section>
 
-    <!-- Chapter 03: ChatCAD — REAL 360° Interactive 3D STL Viewer -->
+    <!-- Chapter 03: ChatCAD — Layer-by-Layer Assemble -> Explode -> 360° Interactive STL -->
     <section class="chapter is-tinted" id="ch-cad" data-chapter="cad">
       <div class="container">
         <div class="ch-head">
           <div>
             <p class="ch-kicker"><span class="ch-num">03</span> ChatCAD · 3D 建模与打印切片</p>
-            <h2 class="ch-title">真实 4 件 STL 模型，鼠标拖拽 360° 旋转查看。</h2>
+            <h2 class="ch-title">不会 CAD 也能逐层拼合、拆解并直接打印。</h2>
           </div>
-          <p class="ch-desc">支持实时爆炸拆解、免支撑打印排盘预览，以及装机点亮实拍对比。</p>
+          <p class="ch-desc">先自动演示 4 件真实 STL 逐层装配与干涉检查，再交给你 360° 鼠标拖拽查看。</p>
         </div>
 
         <div class="studio-window">
@@ -241,7 +322,7 @@
               </div>
               <div class="st-top-actions">
                 <button type="button" class="st-mini-action js-skip-chapter">看结果</button>
-                <button type="button" class="st-mini-action js-replay-chapter">重播</button>
+                <button type="button" class="st-mini-action js-replay-chapter">重播过程</button>
               </div>
               <div class="st-progress"><div class="st-progress-fill"></div></div>
             </div>
@@ -254,14 +335,19 @@
             </div>
           </div>
 
-          <div class="studio-stage">
-            <div class="stage-standby">
-              <div class="standby-orb" aria-hidden="true"></div>
-              <p class="standby-title">等待左侧对话确认结构参数...</p>
-              <p class="standby-desc">确认公差与仰角后，这里会加载可 360° 拖拽的真实 3D STL 模型。</p>
-              <button type="button" class="btn-skip-standby js-skip-chapter">跳过等待 · 直接看结果</button>
+          <div class="studio-stage" data-beat="assemble">
+            <!-- Non-blocking guided callout pills over live 3D STL -->
+            <div class="cad-beat-pills for-assemble">
+              <span class="cad-pill">正在逐层拼合 4 件真实 STL</span>
+              <span class="cad-pill is-warm">装配间隙 0.25mm ✓</span>
+              <span class="cad-pill is-ok">9.5° 防滑仰角 ✓</span>
             </div>
-            <div class="stage-content" aria-hidden="true">
+            <div class="cad-beat-pills for-explode">
+              <span class="cad-pill is-ok">自动拉开爆炸图 · 干涉 0 碰撞 ✓</span>
+              <span class="cad-pill">A1 免支撑排盘 · 56 分钟 / 33.7g</span>
+            </div>
+
+            <div class="stage-content" aria-hidden="false">
               <div class="stage-topbar">
                 <span class="stage-url">CyberAquarium_Mosaico_V01.stl</span>
                 <div class="stage-subtabs">
@@ -275,15 +361,7 @@
                 <div class="stl-loading" id="stlLoading">正在加载真实 4 件 STL 模型...</div>
                 <span class="stl-drag-hint" id="stlDragHint">按住鼠标 / 手指拖动 360° 旋转</span>
                 <canvas id="stlCanvas" aria-label="ESP-Mosaico 真实 3D STL 交互模型"></canvas>
-                <img
-                  id="stlFallbackImg"
-                  class="stl-fallback-img"
-                  src="assets/cad_frames/stl_10.jpg"
-                  alt="ESP-Mosaico 真实 4 件 STL 模型爆炸图"
-                  width="960"
-                  height="600"
-                  hidden
-                />
+                <img id="stlFallbackImg" class="stl-fallback-img" src="assets/cad_frames/stl_10.jpg" alt="ESP-Mosaico 真实 4 件 STL 模型爆炸图" width="960" height="600" hidden />
                 <div class="cad-real-wrap" id="cadRealWrap" hidden>
                   <img src="assets/cad-real-finish.jpg" alt="赛博鱼缸组装点亮实拍" width="1600" height="1000" />
                 </div>
@@ -302,30 +380,32 @@
                   <button type="button" class="cad-action-sm" id="btnStlReset">重置视角</button>
                 </div>
               </div>
-
               <div class="cad-bottom-bar" id="cadBarPlate" hidden>
                 <span class="cad-meta-note">真实 4 件套 · <strong>Bambu Lab A1</strong> 白色 PETG · 免支撑平放</span>
                 <span class="cad-meta-note"><strong>约 56 分钟</strong> · 33.7g（可拖拽旋转）</span>
               </div>
-
               <div class="cad-bottom-bar" id="cadBarReal" hidden>
                 <span class="cad-meta-note">50mm 分光棱镜嵌入顶框，USB-C 直连供电即摆工位。</span>
               </div>
             </div>
           </div>
         </div>
+        <div class="ch-next-row">
+          <span>可随时切到「3D 打印排盘」查看免支撑摆盘，或「装机实拍」对照实物。</span>
+          <a class="ch-next-link" href="#ch-sim">外壳搞定了，没买板子也能先真机仿真 ↓</a>
+        </div>
       </div>
     </section>
 
-    <!-- Chapter 04: ChatSim — Gravity-Coupled Physical Simulator -->
+    <!-- Chapter 04: ChatSim — REAL C++ WASM Firmware in 3D Perspective ESP-Mosaico -->
     <section class="chapter" id="ch-sim" data-chapter="sim">
       <div class="container">
         <div class="ch-head">
           <div>
-            <p class="ch-kicker"><span class="ch-num">04</span> ChatSim · 无板物理仿真</p>
-            <h2 class="ch-title">手里还没开发板，照样先拖动晃水、轻敲冒爱心。</h2>
+            <p class="ch-kicker"><span class="ch-num">04</span> ChatSim · 立体视角真实固件仿真</p>
+            <h2 class="ch-title">手里还没板子，也能在浏览器里真跑 C++ 固件。</h2>
           </div>
-          <p class="ch-desc">模拟 ESP-Mosaico 六轴 IMU 重力水平仪与摇一摇切画风彩蛋。</p>
+          <p class="ch-desc">运行真机同源 AquariumEngine.h（WASM），按住 3D 机身可前后左右立体拖拽倾斜。</p>
         </div>
 
         <div class="studio-window">
@@ -334,62 +414,66 @@
               <div class="st-chat-brand">
                 <i class="st-dot-live" aria-hidden="true"></i>
                 <span>Agent</span>
-                <span class="st-badge-text">ChatSim · 无板仿真</span>
+                <span class="st-badge-text">ChatSim · 真实 WASM 仿真</span>
               </div>
               <div class="st-top-actions">
                 <button type="button" class="st-mini-action js-skip-chapter">看结果</button>
-                <button type="button" class="st-mini-action js-replay-chapter">重播</button>
+                <button type="button" class="st-mini-action js-replay-chapter">重播过程</button>
               </div>
               <div class="st-progress"><div class="st-progress-fill"></div></div>
             </div>
             <div class="st-chat-stream" aria-live="polite"></div>
             <div class="st-chat-input" aria-hidden="true">
-              <span>继续对 ChatMaker 说：“加个摇晃切换画风彩蛋...”</span>
+              <span>继续对 ChatMaker 说：“加个摇一摇切换画风彩蛋...”</span>
               <div class="st-send-icon">
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 12.5V3.5M8 3.5L4 7.5M8 3.5L12 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </div>
             </div>
           </div>
 
-          <div class="studio-stage">
-            <div class="stage-standby">
-              <div class="standby-orb" aria-hidden="true"></div>
-              <p class="standby-title">等待左侧对话确认传感器规则...</p>
-              <p class="standby-desc">确认模拟参数后，这里会弹出可拖可敲的 ESP-Mosaico 仿真机。</p>
-              <button type="button" class="btn-skip-standby js-skip-chapter">跳过等待 · 直接看结果</button>
+          <div class="studio-stage" data-beat="compile">
+            <!-- Beat 1: Real C++ -> WASM Compile Pipeline -->
+            <div class="proc-layer is-light beat-compile">
+              <span class="proc-kicker">Step 1 / 2 · 同源真机代码直编浏览器</span>
+              <h3 class="proc-title">不是假动画，把烧进芯片的 C++ 代码直接跑在网页里</h3>
+              <div class="wasm-pipeline">
+                <div class="wasm-box"><strong>AquariumEngine.h</strong><span>真机 C++ 源码</span></div>
+                <span class="wasm-arrow" aria-hidden="true">→</span>
+                <div class="wasm-box is-hi"><strong>WebAssembly</strong><span>约 95KB .wasm</span></div>
+                <span class="wasm-arrow" aria-hidden="true">→</span>
+                <div class="wasm-box"><strong>3D 立体机身</strong><span>虚拟 QMI8658</span></div>
+              </div>
+              <button type="button" class="proc-skip-btn js-skip-chapter">跳过动画 · 直接体验仿真</button>
             </div>
+
+            <!-- Final Real Artifact: 3D Perspective ESP-Mosaico Running Real WASM -->
             <div class="stage-content" aria-hidden="true">
               <div class="stage-topbar">
-                <span class="stage-url">ChatSim · ESP-Mosaico 六轴物理仿真</span>
-                <span class="cad-meta-note">QMI8658 IMU</span>
+                <span class="stage-url">ChatSim · 3D 立体 ESP-Mosaico</span>
+                <span class="cad-meta-note" id="simStyleOut">3D 像素</span>
               </div>
 
-              <div class="sim-stage-inner">
-                <span class="sim-tip-pill">拖动机身左右倾斜 · 点击屏幕轻敲</span>
-                <span class="sim-stat-pill">倾角 <strong id="simRollOut">0°</strong> · <strong id="simStyleOut">3D 像素</strong></span>
-
-                <div class="sim-device-sm" id="simDevice" role="application" aria-label="ESP-Mosaico 物理仿真机">
-                  <div class="sim-prism-sm">
-                    <div class="sim-bezel-sm">
-                      <canvas id="simCanvas" width="320" height="270"></canvas>
-                    </div>
-                  </div>
-                  <div class="sim-base-sm">
-                    <div class="sim-vent-sm" aria-hidden="true"></div>
-                    <span class="sim-etch-sm">ESP-MOSAICO</span>
-                  </div>
-                  <div class="sim-feet-sm" aria-hidden="true"><i></i><i></i></div>
-                </div>
+              <div class="sim3d-viewport" id="sim3dViewport">
+                <div class="stl-loading" id="sim3dLoading">正在启动真机同源 WASM 固件...</div>
+                <span class="stl-drag-hint">按住拖动：左右倾 / 前后俯仰 · 轻点敲玻璃</span>
+                <span class="sim-fw-pill" id="simFwBadge">AquariumEngine.h · WASM 加载中</span>
+                <span class="sim-readout-pill">左右 <strong id="simRollOut">0°</strong> · 前后 <strong id="simPitchOut">0°</strong></span>
+                <canvas id="sim3dCanvas" aria-label="ESP-Mosaico 3D 立体真实固件仿真机"></canvas>
               </div>
 
               <div class="sim-bottom-bar">
-                <label class="sim-bar-slider" for="simTiltSlider">
-                  <span>左</span>
-                  <input id="simTiltSlider" type="range" min="-32" max="32" value="0" step="1" />
-                  <span>右</span>
-                </label>
+                <div class="sim-axes-row">
+                  <label class="sim-axis" for="simRollSlider">
+                    <span>左右</span>
+                    <input id="simRollSlider" type="range" min="-35" max="35" value="0" step="1" />
+                  </label>
+                  <label class="sim-axis" for="simPitchSlider">
+                    <span>前后</span>
+                    <input id="simPitchSlider" type="range" min="-28" max="28" value="0" step="1" />
+                  </label>
+                </div>
                 <div class="sim-bar-btns">
-                  <button type="button" class="sim-mini-btn is-dark" id="simKnockBtn">轻敲</button>
+                  <button type="button" class="sim-mini-btn is-dark" id="simKnockBtn">轻敲玻璃</button>
                   <button type="button" class="sim-mini-btn" id="simShakeBtn">摇一摇切画风</button>
                   <button type="button" class="sim-mini-btn" id="simFeedBtn">撒鱼食</button>
                   <button type="button" class="sim-mini-btn" id="simZeroBtn">摆正</button>
@@ -398,11 +482,79 @@
             </div>
           </div>
         </div>
+        <div class="ch-next-row">
+          <span>鼠标拖拽直接替六轴传感器输入真实 Roll / Pitch 重力倾角。</span>
+          <a class="ch-next-link" href="#boards">看看 ChatMaker 已经支持哪些主流开发板 ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW: Supported Mainstream Boards Showcase -->
+    <section class="section is-tinted" id="boards">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">已适配硬件生态</p>
+          <h2 class="section-title">支持主流开发板，手里有哪块就能直接开干。</h2>
+          <p class="section-sub">从经典的 Arduino、性能强劲的 ESP32 全系，到国内中小学科创课堂常用板卡，均已内置接线规则与工具链。</p>
+        </div>
+
+        <div class="boards-grid">
+          <article class="board-group">
+            <span class="bg-icon">入门经典</span>
+            <h3>Arduino 经典家族</h3>
+            <div class="board-tags">
+              <span class="board-tag">UNO R3</span>
+              <span class="board-tag">经典 Nano</span>
+              <span class="board-tag">Mega 2560</span>
+              <span class="board-tag">UNO R4 WiFi</span>
+            </div>
+            <p>Windows / Mac 独立编译烧录工具链，内置 AVR 浏览器仿真，新手做灯效、按钮与传感器零阻力。</p>
+          </article>
+
+          <article class="board-group">
+            <span class="bg-icon">联网与屏幕</span>
+            <h3>ESP32 全系家族</h3>
+            <div class="board-tags">
+              <span class="board-tag">ESP32 DevKit V1</span>
+              <span class="board-tag">ESP32-S3 / C3 / C6</span>
+              <span class="board-tag">ESP-Mosaico</span>
+              <span class="board-tag">微雪 S3 2.8 寸触屏</span>
+              <span class="board-tag">XIAO ESP32S3</span>
+            </div>
+            <p>支持 Wi-Fi / 蓝牙联网、触控界面与创意桌面摆件，像「赛博鱼缸」一样轻松打通网页和硬件。</p>
+          </article>
+
+          <article class="board-group">
+            <span class="bg-icon">科创课堂</span>
+            <h3>课堂主流教具</h3>
+            <div class="board-tags">
+              <span class="board-tag">星核板 v4.2.2</span>
+              <span class="board-tag">掌控板 V2.x / V3</span>
+              <span class="board-tag">micro:bit V2</span>
+              <span class="board-tag">行空板 M10 / K10</span>
+            </div>
+            <p>贴合信息科技课与青少年创客实验室常用教具，提供中文排错与免装冗余软件的轻量编译路线。</p>
+          </article>
+
+          <article class="board-group is-highlight">
+            <span class="bg-icon">持续扩充</span>
+            <h3>35+ 模块百科 · 拍照适配</h3>
+            <div class="board-tags">
+              <span class="board-tag">OLED 屏</span>
+              <span class="board-tag">超声波</span>
+              <span class="board-tag">温湿度</span>
+              <span class="board-tag">舵机 / RGB 灯</span>
+              <span class="board-tag">光敏 / 蜂鸣器</span>
+            </div>
+            <p>内置 35+ 常用元器件接线卡。手里有其他型号的开发板？拍张正反面照片发大卫即可协作接入。</p>
+            <a class="board-cta-inline" href="#contact">提交新板适配需求 →</a>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- Roadmap -->
-    <section class="section is-tinted" id="roadmap">
+    <section class="section" id="roadmap">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">开源开放 · 持续演进</p>
@@ -413,7 +565,7 @@
           <article class="rm-card is-live">
             <span class="rm-badge">现在可用</span>
             <h3>ChatMaker 开源 Skill</h3>
-            <p>复制下方口令给你的 Agent，立刻跑通硬件编程、网页、3D 建模与无板仿真。</p>
+            <p>复制下方口令给你的 Agent，立刻跑通硬件编程、网页、3D 建模与真实 WASM 仿真。</p>
           </article>
           <article class="rm-card">
             <span class="rm-badge">敬请期待</span>
@@ -435,7 +587,7 @@
     </section>
 
     <!-- One-Minute Copy Onboarding -->
-    <section class="section" id="try">
+    <section class="section is-tinted" id="try">
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">一分钟上手</p>
@@ -449,7 +601,6 @@
               <button type="button" class="seg-btn is-active" role="tab" id="tabAgent" aria-selected="true" aria-controls="panelAgent" data-mode="agent">我有桌面 Agent</button>
               <button type="button" class="seg-btn" role="tab" id="tabWeb" aria-selected="false" aria-controls="panelWeb" data-mode="web">我平时只用网页 AI</button>
             </div>
-
             <div class="mirror-switch" id="mirrorSwitch" role="group" aria-label="选择仓库镜像">
               <button type="button" class="mirror-btn is-active" data-mirror="gitee" aria-pressed="true">国内镜像 · Gitee（推荐）</button>
               <button type="button" class="mirror-btn" data-mirror="github" aria-pressed="false">GitHub</button>
@@ -458,10 +609,7 @@
 
           <div class="try-panel" id="panelAgent" role="tabpanel" aria-labelledby="tabAgent">
             <p class="host-note">适用于 WorkBuddy · Codex · Cursor · Claude Code · Trae 等支持 Skill 的 AI 宿主</p>
-            <div class="prompt-box">
-              <pre class="prompt-text" id="promptText" tabindex="0"></pre>
-            </div>
-
+            <div class="prompt-box"><pre class="prompt-text" id="promptText" tabindex="0"></pre></div>
             <div class="try-action-row">
               <button type="button" class="btn-primary btn-copy-main" id="copyMainBtn">
                 <svg class="copy-icon" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -475,12 +623,9 @@
               </button>
               <a class="link-quiet" id="repoInlineLink" href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">
                 <span>打开仓库主页</span>
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </a>
             </div>
-
             <div class="starter-section">
               <p class="starter-label">装完以后，你还可以这样对它说（点击即可复制）</p>
               <div class="starter-grid">
@@ -504,21 +649,9 @@
             <h3 style="margin:0 0 8px;font-size:19px;">平时只用豆包、Kimi、DeepSeek 网页版？没关系。</h3>
             <p style="margin:0;color:var(--ink-secondary);font-size:14px;">普通网页对话目前无法直接安装本地 Skill 插件。只需多一步，2 分钟即可体验：</p>
             <div class="steps-grid">
-              <div class="step-item">
-                <span class="step-num">01</span>
-                <h4>先装一个桌面 AI 工具</h4>
-                <p>推荐从 <strong>WorkBuddy</strong>、<strong>Trae</strong> 或 <strong>Cursor</strong> 任选一款，支持直接安装 Skill 并操作本地文件。</p>
-              </div>
-              <div class="step-item">
-                <span class="step-num">02</span>
-                <h4>切回「我有桌面 Agent」</h4>
-                <p>一键复制国内 Gitee 镜像口令发给它，全程不用敲命令行。</p>
-              </div>
-              <div class="step-item">
-                <span class="step-num">03</span>
-                <h4>或预约云端网页版内测</h4>
-                <p>打开浏览器即可使用的在线造物台正在打磨，加下方大卫微信备注 <strong>ChatMaker</strong> 优先体验。</p>
-              </div>
+              <div class="step-item"><span class="step-num">01</span><h4>先装一个桌面 AI 工具</h4><p>推荐从 <strong>WorkBuddy</strong>、<strong>Trae</strong> 或 <strong>Cursor</strong> 任选一款，支持直接安装 Skill 并操作本地文件。</p></div>
+              <div class="step-item"><span class="step-num">02</span><h4>切回「我有桌面 Agent」</h4><p>一键复制国内 Gitee 镜像口令发给它，全程不用敲命令行。</p></div>
+              <div class="step-item"><span class="step-num">03</span><h4>或预约云端网页版内测</h4><p>打开浏览器即可使用的在线造物台正在打磨，加下方大卫微信备注 <strong>ChatMaker</strong> 优先体验。</p></div>
             </div>
             <div class="try-action-row">
               <button type="button" class="btn-primary" id="switchToAgentBtn">切回桌面 Agent 复制口令</button>
@@ -537,29 +670,17 @@
             <p class="eyebrow">一起把创意做出来</p>
             <h2 class="section-title">有问题、想共建，直接找大卫聊。</h2>
             <div class="contact-points">
-              <div class="contact-point">
-                <h3>老师课堂共创</h3>
-                <p>想把 ChatMaker 带进校本课、研学或黑客松，欢迎交流真实教学场景。</p>
-              </div>
-              <div class="contact-point">
-                <h3>新开发板与模块适配</h3>
-                <p>告诉我想用哪块板卡、想做什么效果，拍张正反面照片就能协助接入。</p>
-              </div>
-              <div class="contact-point">
-                <h3>预约在线平台与 MCP</h3>
-                <p>云端工作台与标准 MCP 上线后第一时间通知你。</p>
-              </div>
+              <div class="contact-point"><h3>老师课堂共创</h3><p>想把 ChatMaker 带进校本课、研学或黑客松，欢迎交流真实教学场景。</p></div>
+              <div class="contact-point"><h3>新开发板与模块适配</h3><p>告诉我想用哪块板卡、想做什么效果，拍张正反面照片就能协助接入。</p></div>
+              <div class="contact-point"><h3>预约在线平台与 MCP</h3><p>云端工作台与标准 MCP 上线后第一时间通知你。</p></div>
             </div>
             <div class="repo-links">
               <a class="link-quiet" href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">Gitee 国内仓库 ›</a>
               <a class="link-quiet" href="https://github.com/Amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">GitHub 仓库 ›</a>
             </div>
           </div>
-
           <aside class="qr-card" aria-label="大卫老师微信二维码">
-            <div class="qr-frame">
-              <img src="assets/wechat-david-qr.png" alt="大卫老师个人微信二维码，添加请备注 ChatMaker" width="641" height="641" />
-            </div>
+            <div class="qr-frame"><img src="assets/wechat-david-qr.png" alt="大卫老师个人微信二维码，添加请备注 ChatMaker" width="641" height="641" /></div>
             <h3 class="qr-title">添加大卫老师微信</h3>
             <p class="qr-pill">添加请备注：ChatMaker</p>
             <p class="qr-desc">体验反馈、课堂共创、板卡适配或预约内测，扫码即可直接联系。</p>
@@ -582,8 +703,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="app.js?v=v5_261220c"></script>
-  <script src="v5-story.js?v=v5_261220c"></script>
-  <script type="module" src="real-stl-viewer.js?v=v5_261220d"></script>
+  <script src="app.js?v=v6_261220b"></script>
+  <script src="v6-story.js?v=v6_261220b"></script>
+  <script type="module" src="real-stl-viewer.js?v=v6_261220b"></script>
+  <script type="module" src="real-sim-3d.js?v=v6_261220b"></script>
 </body>
 </html>

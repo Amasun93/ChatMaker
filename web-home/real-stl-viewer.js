@@ -455,7 +455,7 @@ function initRealStlViewer() {
     addDraftEdges(plateParts, 0.2, "#4A463F");
     plateRoot.add(plateParts);
 
-    // --- View & Explode State ---
+    // --- View, Explode & Guided Intro State ---
     let subMode = "explode"; // "explode" | "plate" | "real"
     let currentT = 0.85;
     let targetT = 0.85;
@@ -463,6 +463,60 @@ function initRealStlViewer() {
     let rafId = null;
     let lastTs = performance.now();
     let elapsed = 0;
+    let introTimers = [];
+    const partGroups = [grpBottom, grpMosaico, grpChassis, grpTray, grpPrism, grpFeet];
+
+    function clearIntroTimers() {
+      introTimers.forEach((id) => clearTimeout(id));
+      introTimers = [];
+    }
+
+    function showAllParts() {
+      partGroups.forEach((g) => { g.visible = true; });
+    }
+
+    function playBuildIntro(step) {
+      clearIntroTimers();
+      if (subMode !== "explode") {
+        setSubMode("explode");
+      }
+      if (step === "assemble") {
+        currentT = 0;
+        targetT = 0;
+        updateSliderUI(0);
+        applyExplode(0);
+        camera.position.set(152, 128, 166);
+        controls.target.set(0, 22, 0);
+        controls.update();
+        partGroups.forEach((g, idx) => { g.visible = idx === 0; });
+        partGroups.forEach((g, idx) => {
+          if (idx === 0) return;
+          const id = setTimeout(() => {
+            g.visible = true;
+            renderer.render(scene, camera);
+          }, idx * 210);
+          introTimers.push(id);
+        });
+        ensureLoop();
+      } else if (step === "explode") {
+        showAllParts();
+        targetT = 0.85;
+        updateSliderUI(85);
+        camera.position.set(248, 188, 272);
+        controls.target.set(0, 14, 0);
+        controls.update();
+        ensureLoop();
+      } else {
+        showAllParts();
+        currentT = 0.85;
+        targetT = 0.85;
+        updateSliderUI(85);
+        applyExplode(0.85);
+        resetCamera("explode");
+        renderer.render(scene, camera);
+        ensureLoop();
+      }
+    }
 
     function applyExplode(t) {
       const gap = t * 17;
@@ -630,7 +684,10 @@ function initRealStlViewer() {
     viewerApi = {
       resize,
       setSubMode,
+      playBuildIntro,
       setExplode: (val0to100) => {
+        clearIntroTimers();
+        showAllParts();
         targetT = Math.max(0, Math.min(1, val0to100 / 100));
         currentT = targetT;
         applyExplode(currentT);
@@ -649,6 +706,7 @@ function initRealStlViewer() {
     };
 
     window.__stlViewerDebug = viewerApi;
+    window.__stlViewerApi = viewerApi;
     return viewerApi;
   })();
 
