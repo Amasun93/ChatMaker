@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ChatMaker — 一句话，造出真实世界的硬件</title>
+  <meta name="description" content="ChatMaker 是面向老师、学生与创客的开源 AI 硬件与造物伙伴。像 Vibe Coding 网页一样，Vibe Coding 实体作品：从想法到 3D 结构、浏览器数字孪生与真机烧录，全程对话完成。" />
+  <meta name="theme-color" content="#FBF9F5" />
+  <meta property="og:title" content="ChatMaker — 一句话，造出真实世界的硬件" />
+  <meta property="og:description" content="不懂代码、不懂电路，也能用对话做出 3D 结构、网页仿真与真实互动硬件。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/hero-desk-studio.jpg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D1D1F'/%3E%3Crect x='8' y='8' width='7' height='7' rx='2' fill='%23FBF9F5'/%3E%3Crect x='17' y='8' width='7' height='7' rx='2' fill='%23D6845D'/%3E%3Crect x='8' y='17' width='16' height='7' rx='2' fill='%23FBF9F5' fill-opacity='0.82'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="ChatMaker 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect width="24" height="24" rx="6.5" fill="#1D1D1F" />
+            <rect x="5.5" y="5.5" width="5.5" height="5.5" rx="1.6" fill="#FBF9F5" />
+            <rect x="13" y="5.5" width="5.5" height="5.5" rx="1.6" fill="#D6845D" />
+            <rect x="5.5" y="13" width="13" height="5.5" rx="1.6" fill="#FBF9F5" fill-opacity="0.88" />
+          </svg>
+        </span>
+        <span class="brand-name">ChatMaker</span>
+        <span class="brand-badge">Beta</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#fishtank">作品实拍</a>
+        <a href="#gallery">能力画廊</a>
+        <a href="#try">一分钟上手</a>
+        <a href="#contact">联系大卫</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn-header" href="#try">免费体验</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Section 1: Hero -->
+    <section class="hero" id="top">
+      <div class="container hero-copy" data-enter>
+        <p class="eyebrow">ChatMaker · 开源 AI 硬件与造物伙伴</p>
+        <h1 class="hero-title">一句话，造出<br class="hide-desktop" />真实世界的硬件。</h1>
+        <p class="hero-subtitle">
+          像 Vibe Coding 网页一样，Vibe Coding 实体作品。<br class="hide-mobile" />
+          不懂代码、不懂电路，从想法到 3D 结构、网页仿真与真机烧录，全程对话完成。
+        </p>
+        <div class="hero-cta-row">
+          <a class="btn-primary" href="#try">
+            <span>复制口令给我的 Agent</span>
+          </a>
+          <a class="link-quiet" href="#fishtank">
+            <span>先看赛博鱼缸实拍</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="container hero-media-wrap" data-enter-delay>
+        <div class="hero-frame">
+          <img
+            src="assets/hero-desk-studio.jpg"
+            alt="阳光洒落的极简设计师桌面，透明外壳智能桌面立方体与 3D 打印仿生机械手指并置"
+            width="1600"
+            height="900"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Featured Real Work (Cyber Fish Tank) -->
+    <section class="section" id="fishtank">
+      <div class="container">
+        <div class="showcase-panel reveal">
+          <div class="showcase-media">
+            <div class="phone-frame">
+              <video
+                id="tankVideo"
+                src="assets/cyber-fishtank.mp4"
+                poster="assets/cyber-fishtank-poster.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+              <div class="video-controls" aria-label="视频控制">
+                <button
+                  type="button"
+                  class="glass-btn"
+                  id="toggleMuteBtn"
+                  aria-label="开启声音"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-muted" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M9.5 4.5L5.5 7.7H3V12.3H5.5L9.5 15.5V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M13 7.5L17 12.5M17 7.5L13 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                  <svg class="icon-unmuted" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
+                    <path d="M9.5 4.5L5.5 7.7H3V12.3H5.5L9.5 15.5V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M13 7.3C14 8.2 14.5 9.1 14.5 10C14.5 10.9 14 11.8 13 12.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M15.4 5.2C17 6.5 17.8 8.2 17.8 10C17.8 11.8 17 13.5 15.4 14.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                  <span id="muteLabel">开启声音</span>
+                </button>
+                <button
+                  type="button"
+                  class="glass-btn glass-btn-icon"
+                  id="replayBtn"
+                  aria-label="重新播放"
+                  title="重新播放"
+                >
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.5 10A5.5 5.5 0 1 1 6.1 13.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M4.5 6.2V10.1H8.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase-copy">
+            <p class="eyebrow">真实硬件实拍 · ESP32-Mosaico</p>
+            <h2 class="section-title">赛博鱼缸。<br />敲一敲，它就回应你。</h2>
+            <p class="body-lead">
+              只要用中文说出想要的互动，ChatMaker 帮你把传感器触发逻辑、像素动画、固件编译和真机烧录一次打通——你只管敲一敲桌面，看它活过来。
+            </p>
+
+            <div class="metric-list" role="list">
+              <div class="metric-item" role="listitem">
+                <span class="metric-value">0 行</span>
+                <span class="metric-label">手写底层固件代码</span>
+              </div>
+              <div class="metric-item" role="listitem">
+                <span class="metric-value">直烧真机</span>
+                <span class="metric-label">对话完成编译与下载</span>
+              </div>
+              <div class="metric-item" role="listitem">
+                <span class="metric-value">多款板卡</span>
+                <span class="metric-label">覆盖主流开源教学硬件</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Three-Act Bento Gallery -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">从屏幕到实物</p>
+          <h2 class="section-title">三个瞬间，看见创造没有门槛。</h2>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Wide feature card -->
+          <article class="bento-card bento-wide reveal">
+            <div class="bento-copy">
+              <span class="bento-tag">参数化 3D 造物</span>
+              <h3 class="bento-title">说清尺寸与用途，<br />直接生成可打印结构。</h3>
+              <p class="bento-desc">
+                小到定制外壳支架，大到为患者量身定制的 20 元机械辅助手套，改一个尺寸，整套结构自动重算。
+              </p>
+            </div>
+            <div class="bento-media bento-media-wide">
+              <img
+                src="assets/case-cad-studio.jpg"
+                alt="暖白摄影棚中的参数化 3D 打印仿生手套外骨骼爆炸结构"
+                width="1400"
+                height="788"
+                loading="lazy"
+              />
+            </div>
+          </article>
+
+          <!-- Half card 1 -->
+          <article class="bento-card bento-half reveal">
+            <div class="bento-media bento-media-half">
+              <img
+                src="assets/case-sim-studio.jpg"
+                alt="笔记本电脑上的极简浏览器硬件电路数字孪生仿真界面"
+                width="1200"
+                height="900"
+                loading="lazy"
+              />
+            </div>
+            <div class="bento-copy">
+              <span class="bento-tag">浏览器数字孪生</span>
+              <h3 class="bento-title">手头没开发板？先在网页里点亮它。</h3>
+              <p class="bento-desc">
+                不用提前买元器件，直接在浏览器模拟电路接线、按键触发与小屏动画，跑顺了再上真机。
+              </p>
+            </div>
+          </article>
+
+          <!-- Half card 2 -->
+          <article class="bento-card bento-half reveal">
+            <div class="bento-media bento-media-half">
+              <img
+                src="assets/case-classroom-studio.jpg"
+                alt="晨光书桌上的奶白色 3D 打印桌面情绪小屏伴侣与笔记本"
+                width="1200"
+                height="900"
+                loading="lazy"
+              />
+            </div>
+            <div class="bento-copy">
+              <span class="bento-tag">课堂与桌面创意</span>
+              <h3 class="bento-title">把灵光一现，变成桌上的情绪小管家。</h3>
+              <p class="bento-desc">
+                会眨眼的专注番茄钟、天气表情屏、课堂互动小教具——老师零基础也能带学生一节课做出成品。
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive One-Minute Onboarding Card -->
+    <section class="section section-try" id="try">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">一分钟上手</p>
+          <h2 class="section-title">一句口令，装进你正在用的 AI。</h2>
+          <p class="section-sub">
+            当前免费开源体验。复制下方口令发给你的 Agent，装好后会立刻带你跑出第一个肉眼可见的互动作品。
+          </p>
+        </div>
+
+        <div class="try-card reveal">
+          <div class="try-toolbar">
+            <div class="segmented" role="tablist" aria-label="选择你的使用方式">
+              <button
+                type="button"
+                class="seg-btn is-active"
+                role="tab"
+                id="tabAgent"
+                aria-selected="true"
+                aria-controls="panelAgent"
+                data-mode="agent"
+              >
+                我有桌面 Agent
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                role="tab"
+                id="tabWeb"
+                aria-selected="false"
+                aria-controls="panelWeb"
+                data-mode="web"
+              >
+                我平时只用网页 AI
+              </button>
+            </div>
+
+            <div class="mirror-switch" id="mirrorSwitch" role="group" aria-label="选择仓库镜像">
+              <button
+                type="button"
+                class="mirror-btn is-active"
+                data-mirror="gitee"
+                aria-pressed="true"
+              >
+                国内镜像 · Gitee（推荐）
+              </button>
+              <button
+                type="button"
+                class="mirror-btn"
+                data-mirror="github"
+                aria-pressed="false"
+              >
+                GitHub
+              </button>
+            </div>
+          </div>
+
+          <!-- Agent Mode Panel -->
+          <div class="try-panel" id="panelAgent" role="tabpanel" aria-labelledby="tabAgent">
+            <p class="host-note">
+              适用于 WorkBuddy · Codex · Cursor · Claude Code · Trae 等支持 Skill 的 AI 宿主
+            </p>
+
+            <div class="prompt-box">
+              <pre class="prompt-text" id="promptText" tabindex="0"></pre>
+            </div>
+
+            <div class="try-action-row">
+              <button type="button" class="btn-primary btn-copy-main" id="copyMainBtn">
+                <svg class="copy-icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="7" y="7" width="9.5" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M13 7V5.2C13 4.26 12.24 3.5 11.3 3.5H5.2C4.26 3.5 3.5 4.26 3.5 5.2V11.3C3.5 12.24 4.26 13 5.2 13H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <svg class="check-icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
+                  <path d="M4.5 10.5L8.2 14.2L15.8 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span id="copyMainLabel">一键复制给我的 Agent</span>
+              </button>
+              <a class="link-quiet" id="repoInlineLink" href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">
+                <span>打开仓库主页</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+
+            <div class="starter-section">
+              <p class="starter-label">装完以后，你还可以这样对它说（点击即可复制）</p>
+              <div class="starter-grid">
+                <button type="button" class="starter-chip" data-prompt="帮我做一个敲两下就会眨眼互动的桌面赛博鱼缸方案">
+                  <span class="starter-chip-text">“帮我做一个敲两下就会眨眼互动的桌面赛博鱼缸方案”</span>
+                  <span class="starter-chip-action">复制</span>
+                </button>
+                <button type="button" class="starter-chip" data-prompt="我手头还没开发板，先在网页里仿真一个课堂互动抢答器">
+                  <span class="starter-chip-text">“我手头还没开发板，先在网页里仿真一个课堂互动抢答器”</span>
+                  <span class="starter-chip-action">复制</span>
+                </button>
+                <button type="button" class="starter-chip" data-prompt="帮我做一个可 3D 打印的手机支架，倾斜角度可以按参数调节">
+                  <span class="starter-chip-text">“帮我做一个可 3D 打印的手机支架，倾斜角度可以按参数调节”</span>
+                  <span class="starter-chip-action">复制</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Web-AI-Only Beginner Panel -->
+          <div class="try-panel" id="panelWeb" role="tabpanel" aria-labelledby="tabWeb" hidden>
+            <div class="web-guide">
+              <div class="web-guide-intro">
+                <h3 class="web-guide-title">平时只用豆包、Kimi、DeepSeek 网页版？没关系。</h3>
+                <p class="body-lead">
+                  普通网页对话目前无法直接读取仓库或安装本地 Skill 插件，粘贴口令会提示无法执行。只需多一步，2 分钟就能打开新世界：
+                </p>
+              </div>
+
+              <div class="steps-grid">
+                <div class="step-item">
+                  <span class="step-num">01</span>
+                  <h4>先装一个桌面 AI 工具</h4>
+                  <p>推荐新手从 <strong>WorkBuddy</strong>、<strong>Trae</strong> 或 <strong>Cursor</strong> 任选一款，支持直接安装 Skill 并操作本地文件。</p>
+                </div>
+                <div class="step-item">
+                  <span class="step-num">02</span>
+                  <h4>回到上方切到「我有桌面 Agent」</h4>
+                  <p>一键复制国内 Gitee 镜像口令并发送给它，全程不用敲命令行。</p>
+                </div>
+                <div class="step-item">
+                  <span class="step-num">03</span>
+                  <h4>或者等我们的网页版上线</h4>
+                  <p>打开浏览器即可体验的云端造物台正在打磨中，加下方大卫微信备注 <strong>ChatMaker</strong> 可优先收到内测通知。</p>
+                </div>
+              </div>
+
+              <div class="try-action-row">
+                <button type="button" class="btn-primary" id="switchToAgentBtn">切回桌面 Agent 复制口令</button>
+                <a class="link-quiet" href="#contact">
+                  <span>联系大卫预约网页版内测</span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Roadmap & Contact Dawei -->
+    <section class="section section-contact" id="contact">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="roadmap-col reveal">
+            <p class="eyebrow">持续演进</p>
+            <h2 class="roadmap-title">云端在线平台与 MCP<br />正在路上。</h2>
+
+            <div class="roadmap-list">
+              <div class="roadmap-item">
+                <h3>网页版免安装造物台</h3>
+                <p>打开浏览器登录即用，云端保存你的硬件、仿真与 3D 结构工程，零本地环境负担。</p>
+              </div>
+              <div class="roadmap-item">
+                <h3>标准 MCP 一键接入</h3>
+                <p>一行配置连入主流 AI 平台，跨端随时调用仿真、参数建模与硬件编译能力。</p>
+              </div>
+              <div class="roadmap-item">
+                <h3>Apache-2.0 永久开源</h3>
+                <p>核心 Skill、硬件适配包与课堂示例持续公开更新，欢迎老师与开发者共同完善。</p>
+              </div>
+            </div>
+
+            <div class="repo-links">
+              <a class="link-quiet" href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">
+                <span>Gitee 国内仓库</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+              <a class="link-quiet" href="https://github.com/Amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">
+                <span>GitHub 仓库</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <aside class="qr-card reveal" aria-label="大卫老师微信二维码">
+            <div class="qr-frame">
+              <img
+                src="assets/wechat-david-qr.png"
+                alt="大卫老师个人微信二维码，添加请备注 ChatMaker"
+                width="641"
+                height="641"
+                loading="lazy"
+              />
+            </div>
+            <h3 class="qr-title">添加大卫老师微信</h3>
+            <p class="qr-pill">添加请备注：ChatMaker</p>
+            <p class="qr-desc">
+              体验反馈、老师课堂共创、新开发板适配需求，或预约后续网页版内测，都欢迎直接找我聊。
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">ChatMaker · 瑞驰创新（Rich Innovation）开源项目 · Apache-2.0</p>
+      <div class="footer-links">
+        <a href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">Gitee</a>
+        <a href="https://github.com/Amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#top">回到顶部</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
