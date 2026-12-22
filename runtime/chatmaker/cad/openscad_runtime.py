@@ -65,6 +65,7 @@ def _candidate_paths(
         if found:
             candidates.append(Path(found))
     if platform_name.startswith("win"):
+        win_roots: list[Path] = []
         for variable in ("ProgramFiles", "ProgramW6432", "LOCALAPPDATA"):
             root = environ.get(variable, "").strip()
             if not root:
@@ -72,6 +73,13 @@ def _candidate_paths(
             base = Path(root)
             if variable == "LOCALAPPDATA":
                 base = base / "Programs"
+            win_roots.append(base)
+        for base in win_roots:
+            for folder in ("OpenSCAD (Nightly)", "OpenSCAD-Nightly"):
+                candidates.extend(
+                    (base / folder / "openscad.com", base / folder / "openscad.exe")
+                )
+        for base in win_roots:
             candidates.extend((base / "OpenSCAD" / "openscad.com", base / "OpenSCAD" / "openscad.exe"))
     elif platform_name == "darwin":
         candidates.append(Path("/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"))

@@ -46,6 +46,54 @@ class OpenScadRuntimeTests(unittest.TestCase):
         self.assertEqual(result["version"], "2021.01")
         self.assertEqual(result["state"], "ready")
 
+    def test_status_prefers_nightly_over_legacy_windows_install(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            nightly = root / "OpenSCAD (Nightly)" / "openscad.com"
+            legacy = root / "OpenSCAD" / "openscad.com"
+            nightly.parent.mkdir(parents=True)
+            legacy.parent.mkdir(parents=True)
+            nightly.write_bytes(b"nightly")
+            legacy.write_bytes(b"legacy")
+
+            def runner(command, **_kwargs):
+                ver = "2026.12.21" if "Nightly" in command[0] else "2021.01"
+                return subprocess.CompletedProcess(command, 0, f"OpenSCAD version {ver}\n", "")
+
+            result = openscad_runtime.status(
+                platform_name="win32",
+                environ={"ProgramFiles": str(root)},
+                which=lambda _name: None,
+                runner=runner,
+            )
+
+        self.assertTrue(result["success"])
+        self.assertTrue(result["installed"])
+        self.assertEqual(result["version"], "2026.12.21")
+        self.assertIn("OpenSCAD (Nightly)", result["path"])
+
+    def test_status_falls_back_to_legacy_windows_install(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            legacy = root / "OpenSCAD" / "openscad.com"
+            legacy.parent.mkdir(parents=True)
+            legacy.write_bytes(b"legacy")
+
+            def runner(command, **_kwargs):
+                return subprocess.CompletedProcess(command, 0, "OpenSCAD version 2021.01\n", "")
+
+            result = openscad_runtime.status(
+                platform_name="win32",
+                environ={"ProgramFiles": str(root)},
+                which=lambda _name: None,
+                runner=runner,
+            )
+
+        self.assertTrue(result["success"])
+        self.assertTrue(result["installed"])
+        self.assertEqual(result["version"], "2021.01")
+        self.assertIn("OpenSCAD", result["path"])
+
     def test_prepare_requires_explicit_install_permission(self):
         result = openscad_runtime.prepare(
             allow_install=False,
