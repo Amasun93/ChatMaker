@@ -431,8 +431,11 @@ function initRealSim3d() {
     prismEdges.position.z = prismZ;
     asmRoot.add(prismEdges);
 
+    // 45° beam-splitter plane: slopes from front-top (-X, +Z) down to back-bottom (+X, -Z)
+    // so upward AMOLED light (+Z) reflects 90° forward (-X) into the viewer's eye
+    const diagGeo = new THREE.PlaneGeometry(49.5 * Math.SQRT2, 49.5);
     const diagPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(49.5, 49.5 * Math.SQRT2),
+      diagGeo,
       new THREE.MeshBasicMaterial({
         color: "#82E6F8",
         transparent: true,
@@ -442,7 +445,13 @@ function initRealSim3d() {
       })
     );
     diagPlane.position.z = prismZ;
-    diagPlane.rotation.x = -Math.PI / 4;
+    diagPlane.rotation.y = Math.PI / 4;
+    diagPlane.add(
+      new THREE.LineSegments(
+        new THREE.EdgesGeometry(diagGeo),
+        new THREE.LineBasicMaterial({ color: "#7CE4F5", transparent: true, opacity: 0.35 })
+      )
+    );
     asmRoot.add(diagPlane);
 
     // --- Physics & Interactive Drag State ---
