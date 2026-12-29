@@ -1,755 +1,364 @@
-<!DOCTYPE html>
-<html lang="zh-Hans">
+<!doctype html>
+<html lang="zh-Hans" data-type="software">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ChatMaker — 说句话，把脑子里的点子做成真的</title>
-  <meta name="description" content="ChatMaker 是面向所有零基础创作者的开源 AI 造物引擎：从网页小交互与物理小游戏、单片机插线编程与故障仿真，到画电路板打样与 3D 打印外壳，七大模块全部上线可用。" />
-  <meta name="theme-color" content="#FAF8F4" />
-  <meta property="og:title" content="ChatMaker — 说句话，把脑子里的点子做成真的" />
-  <meta property="og:description" content="零基础三阶造物体验：网页小交互与小游戏、单片机插板编程与排错仿真、实体大按钮画板打样与 3D 外壳。" />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="assets/hero-workbench.jpg" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Crect x='8' y='8' width='7' height='7' rx='2' fill='%23FAF8F4'/%3E%3Crect x='17' y='8' width='7' height='7' rx='2' fill='%23E85D2A'/%3E%3Crect x='8' y='17' width='16' height='7' rx='2' fill='%23FAF8F4' fill-opacity='0.88'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=v7_261229" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>ChatMaker · 零基础 AI 造物工作台</title>
+  <meta name="description" content="一句话做出网页小游戏、ESP32 桌牌，或一块装进 3D 打印外壳的电路板。跟着三段对话，直接试玩成品。">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta property="og:title" content="ChatMaker · 说句话，把脑子里的点子做成真的。">
+  <meta property="og:description" content="从第一个网页到自己设计的桌面硬件，三个可以上手玩的造物案例。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/hero-workbench.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+  <script defer src="theater.js"></script>
+  <script defer src="v7-demos.js"></script>
 </head>
-<body>
-  <header class="site-header" id="siteHeader">
-    <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="ChatMaker 首页">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect width="24" height="24" rx="6.5" fill="#18181B" />
-          <rect x="5.5" y="5.5" width="5.5" height="5.5" rx="1.6" fill="#FAF8F4" />
-          <rect x="13" y="5.5" width="5.5" height="5.5" rx="1.6" fill="#E85D2A" />
-          <rect x="5.5" y="13" width="13" height="5.5" rx="1.6" fill="#FAF8F4" fill-opacity="0.88" />
-        </svg>
-        <span class="brand-name">ChatMaker</span>
-        <span class="brand-badge">V7</span>
+<body id="top">
+<a class="skip" href="#ch-web">跳到第一阶演示</a>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="mark" viewBox="0 0 32 32">
+    <path fill="currentColor" d="M3 8a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-8l-8 5v-5a6 6 0 0 1-4-6z"/>
+    <path fill="#fff" d="M9 9h6v6H9zm0 9h14v2H9z"/><circle cx="21" cy="12" r="3.4" fill="#ff7136"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 20 20"><path d="M4 10h12m-6-6 6 6-6 6"/></symbol>
+  <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M13 4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2"/></symbol>
+</svg>
+<header class="header">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>ChatMaker</a>
+    <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="展开导航"><svg class="icon"><path d="M2 7h16M2 13h16"/></svg></button>
+    <nav id="navigation" aria-label="主导航">
+      <a href="#ch-web">01 零硬件</a><a href="#ch-duino">02 插板即玩</a><a href="#ch-pcb">03 完整造物</a>
+      <a href="#aquarium">赛博鱼缸</a><a href="#modules">模块</a><a href="#try">上手</a>
+    </nav>
+    <a class="action" href="#try">复制提示词上手</a>
+  </div>
+</header>
+<main>
+  <section class="hero wrap" data-enter>
+    <div class="lead">
+      <div>
+        <p class="label"><span class="line"></span> 开源 AI 造物工作台</p>
+        <h1>说句话，把脑子里的<br>点子做成真的。</h1>
+        <p class="intro">小学生、高中生、家长、设计师，没写过代码的成年人，都能从一句话开始。零基础也能做，不用先背代码、焊电路或学 CAD。</p>
+        <div class="actions">
+          <a class="action" href="#try"><svg class="icon"><use href="#copy"/></svg>立即复制提示词开始</a>
+          <a class="link" href="#ch-web">看三阶演示 <svg class="icon down"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="hero-image"><img src="assets/hero-workbench.jpg" width="1344" height="756" fetchpriority="high" alt="铝托盘上的 ESP32 开发板、屏幕、透明外壳和铜柱"></div>
+    </div>
+    <div class="path">
+      <a href="#ch-web">
+        <svg viewBox="0 0 32 32"><rect x="2" y="5" width="28" height="22" rx="4"/><path d="M2 11h28M7 8h1m3 0h1"/><path class="detail" d="m13 16-4 3 4 3m6-6 4 3-4 3"/></svg>
+        <div><h2>第一阶 · 零硬件</h2><p>做个能玩的网页与小游戏</p><small>ChatWeb · ChatGame</small></div>
       </a>
-
-      <nav class="site-nav" aria-label="主导航">
-        <a href="#tier-1" data-nav="tier-1">01 零硬件</a>
-        <a href="#tier-2" data-nav="tier-2">02 插板即玩</a>
-        <a href="#tier-3" data-nav="tier-3">03 完整造物</a>
-        <a href="#flagship" data-nav="flagship">旗舰作品</a>
-        <a href="#boards" data-nav="boards">支持板卡</a>
-        <a href="#try" data-nav="try">一分钟上手</a>
-        <a href="#contact" data-nav="contact">联系大卫</a>
-      </nav>
-
-      <a class="btn-header" href="#try">安装 / 更新</a>
+      <a href="#ch-duino">
+        <svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="3"/><path d="M11 2v4m5-4v4m5-4v4M11 26v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"/><rect class="detail" x="11" y="11" width="10" height="10" rx="1"/></svg>
+        <div><h2>第二阶 · 插板即玩</h2><p>USB-C 直连开发板，会亮会响</p><small>ChatDuino · ChatSim</small></div>
+      </a>
+      <a href="#ch-pcb">
+        <svg viewBox="0 0 32 32"><path d="M2 10 16 2l14 8-14 8zM2 22l14 8 14-8"/><path class="detail" d="m2 16 14 8 14-8M9 6l14 8"/></svg>
+        <div><h2>第三阶 · 完整造物</h2><p>自己画 PCB，3D 打印外壳</p><small>ChatPCB · ChatCAD · ChatSim V2</small></div>
+      </a>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <!-- 1. Hero + 3-Tier Entry Cards -->
-    <section class="hero" id="top">
-      <div class="container hero-copy">
-        <p class="eyebrow">开源 AI 造物引擎 · 面向所有零基础创作者</p>
-        <h1 class="hero-title">说句话，把脑子里的点子做成真的。</h1>
-        <p class="hero-subtitle">
-          不管有没有写过代码、画过电路，都能从一分钟网页小工具起步，一路做到插线单片机、独立电路板和 3D 打印外壳。下面的作品现在就能直接点着玩。
-        </p>
-        <div class="hero-cta-row">
-          <a class="btn-primary" href="#try">复制通用口令开始</a>
-          <a class="link-quiet" href="#tier-1">
-            <span>先玩第一阶作品</span>
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
-        </div>
+  <template id="chat">
+    <div class="studio-chat">
+      <div class="toolbar">
+        <span class="dots" aria-hidden="true"></span><strong class="counter"></strong>
+        <button class="replay">重播过程</button><button class="jump">直接看成品</button>
+        <div class="track"><i></i></div>
       </div>
-
-      <div class="container tier-entry-grid" aria-label="三阶造物路径">
-        <a class="tier-entry-card" href="#tier-1">
-          <div class="te-top">
-            <span class="te-step">01</span>
-            <span class="te-time">约 30 秒 · 零硬件</span>
-          </div>
-          <h2>HTML 小交互 / 物理小游戏</h2>
-          <p>打开浏览器就能用，做出番茄白噪音台或可玩物理小游戏。</p>
-          <span class="te-go">直玩作品 →</span>
-        </a>
-
-        <a class="tier-entry-card" href="#tier-2">
-          <div class="te-top">
-            <span class="te-step">02</span>
-            <span class="te-time">约 5 分钟 · ¥20 板卡</span>
-          </div>
-          <h2>单片机插电脑编程与排错</h2>
-          <p>四根线搭工位“开会勿扰”灯牌，无板卡也能模拟排错。</p>
-          <span class="te-go">体验排错 →</span>
-        </a>
-
-        <a class="tier-entry-card is-accent" href="#tier-3">
-          <div class="te-top">
-            <span class="te-step">03</span>
-            <span class="te-time">完整生产 · PCB + 外壳</span>
-          </div>
-          <h2>画电路板打样 + 3D 打印外壳</h2>
-          <p>从一句话做到桌面一键大按钮，网页试玩满意再打样生产。</p>
-          <span class="te-go">把玩样机 →</span>
-        </a>
+      <div class="stream">
+        <p class="question"></p>
+        <div class="agent"><svg aria-hidden="true"><use href="#mark"/></svg>ChatMaker</div>
+        <p class="thinking"></p>
+        <div class="plan"><strong></strong><ul></ul></div>
+        <div class="build"><strong>制作进度</strong><ul></ul></div>
       </div>
+      <div class="status" role="status"></div>
+    </div>
+  </template>
 
-      <div class="container hero-media-wrap">
-        <div class="hero-frame">
-          <img src="assets/hero-workbench.jpg" alt="ChatMaker 硬件造物桌面：开发板、屏幕、3D 打印外壳与组装工具" width="1344" height="756" fetchpriority="high" />
-        </div>
+  <section id="ch-web" class="screen" data-chapter="web">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="label"><b>01</b> 零硬件</p><h2>做个番茄钟，再玩一局电路游戏。</h2></div>
+        <p>ChatWeb · ChatGame</p>
       </div>
-    </section>
-
-    <!-- 2. Tier 1: Zero-Hardware Interactive Playgrounds (ChatWeb + ChatGame) -->
-    <section class="section is-tinted" id="tier-1">
-      <div class="container">
-        <div class="sec-head-split">
-          <div>
-            <p class="eyebrow"><span class="step-pill">01</span> 零硬件上手 · ChatWeb &amp; ChatGame</p>
-            <h2 class="sec-title">不需要买任何东西，打开网页就能用。</h2>
-          </div>
-          <div class="segmented" role="tablist" aria-label="第一阶作品切换">
-            <button type="button" class="seg-btn is-active" role="tab" id="t1TabPomo" aria-selected="true" data-t1-tab="pomo">番茄专注 + 白噪音台</button>
-            <button type="button" class="seg-btn" role="tab" id="t1TabGame" aria-selected="false" data-t1-tab="game">电路过载 60 秒小游戏</button>
-          </div>
-        </div>
-
-        <!-- Tab A: Pomodoro + Ambient Noise -->
-        <div class="showcase-panel" id="t1PanelPomo" role="tabpanel" aria-labelledby="t1TabPomo">
-          <div class="prompt-strip">
-            <span class="ps-tag">用户原话</span>
-            <p>“帮我做一个暖白极简的番茄专注台，能切 25 分钟 / 5 分钟，顺便带点雨声和暖噪白噪音。”</p>
-            <span class="ps-meta">ChatWeb · 零外链单文件</span>
-          </div>
-
-          <div class="pomo-grid">
-            <div class="pomo-dial-card">
-              <div class="pomo-presets" role="group" aria-label="专注时长">
-                <button type="button" class="chip-btn is-active" data-pomo-sec="1500" data-pomo-label="专注 25:00">专注 25 分</button>
-                <button type="button" class="chip-btn" data-pomo-sec="300" data-pomo-label="休息 05:00">短休 5 分</button>
-                <button type="button" class="chip-btn" data-pomo-sec="15" data-pomo-label="速验 00:15">15 秒速验</button>
-              </div>
-
-              <div class="pomo-ring-wrap">
-                <svg class="pomo-ring" viewBox="0 0 220 220" aria-hidden="true">
-                  <circle class="ring-track" cx="110" cy="110" r="94" />
-                  <circle class="ring-fill" id="pomoRingFill" cx="110" cy="110" r="94" />
-                </svg>
-                <div class="pomo-ring-center">
-                  <span class="pomo-time" id="pomoTimeText">25:00</span>
-                  <span class="pomo-state" id="pomoStateText">准备开始</span>
-                </div>
-              </div>
-
-              <div class="pomo-actions">
-                <button type="button" class="btn-primary" id="pomoToggleBtn">开始专注</button>
-                <button type="button" class="btn-ghost" id="pomoResetBtn">重置</button>
-              </div>
+      <div class="studio-window">
+        <div class="studio-stage" data-beat="1">
+          <div class="beat">
+            <small>01 / 03　界面草图</small>
+            <h3>一页，两个玩法</h3>
+            <div class="wireframe">
+              <div><b>专注计时</b><span class="face">25:00</span>雨声　·　音量</div>
+              <div><b>并联电路</b><div class="circuit"><span>0.3 A</span><span>0.5 A</span><span>1.1 A</span><span>0.4 A</span></div>总电流 &gt; 2.0 A 跳闸</div>
             </div>
-
-            <div class="pomo-side-card">
-              <div>
-                <h3 class="mini-card-title">本地合成环境音（零音频外链）</h3>
-                <p class="mini-card-sub">点击下方按钮，浏览器实时合成轻柔白噪音，不下载任何音频文件。</p>
-                <div class="noise-group" role="group" aria-label="环境白噪音选择">
-                  <button type="button" class="noise-btn is-active" data-noise="off">静音</button>
-                  <button type="button" class="noise-btn" data-noise="rain">窗边细雨</button>
-                  <button type="button" class="noise-btn" data-noise="warm">暖灰底噪</button>
-                </div>
-                <label class="range-row" for="noiseVol">
-                  <span>音量</span>
-                  <input id="noiseVol" type="range" min="0" max="100" value="35" />
-                  <strong id="noiseVolOut">35%</strong>
-                </label>
+            <p>每接通一条支路，总电流就加上这一支的电流。</p>
+          </div>
+          <div class="beat" hidden>
+            <small>02 / 03　离线打包演示</small>
+            <h3>两个应用装进一个 HTML 文件</h3>
+            <pre><em>focus-game.html</em>
+const audio = new AudioContext()
+const total = sum(activeBranches)
+if (total &gt; 2.0) tripBreaker()</pre>
+            <p>外链依赖 0　·　声音由浏览器实时合成</p>
+          </div>
+          <div class="result web-app" hidden>
+            <div class="switch" id="apps">
+              <button aria-pressed="true">专注番茄钟 + 白噪音</button><button aria-pressed="false">60s 并联电路跳闸游戏</button>
+            </div>
+            <div id="focusApp">
+              <div class="switch" id="mode"><button aria-pressed="true">专注</button><button aria-pressed="false">短休息</button></div>
+              <div class="clock">
+                <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="104"/><circle id="timeArc" cx="110" cy="110" r="104" pathLength="1"/></svg>
+                <time id="time">25:00</time><span id="timerNote">专注 25 分钟</span>
               </div>
-
-              <div class="stat-trio">
-                <div class="stat-cell">
-                  <span>今日完成</span>
-                  <strong id="pomoDoneCount">0</strong>
-                </div>
-                <div class="stat-cell">
-                  <span>文件体积</span>
-                  <strong>单页离线</strong>
-                </div>
-                <div class="stat-cell">
-                  <span>适用人群</span>
-                  <strong>大人 / 学生</strong>
-                </div>
+              <div class="row"><button id="startTimer" class="action">开始</button><button id="resetTimer">重置</button></div>
+              <div class="row sound">
+                <div id="sounds" class="switch"><button aria-pressed="true">关闭</button><button aria-pressed="false">雨声</button><button aria-pressed="false">粉噪</button><button aria-pressed="false">咖啡馆</button></div>
+                <label>音量 <input type="range" id="volume" value="30" aria-label="白噪音音量"></label>
               </div>
+              <p id="audioNote" role="status"></p>
+            </div>
+            <div id="game" hidden>
+              <div class="stats"><span>剩余 <b id="seconds">60</b> s</span><span>得分 <b id="score">0</b></span></div>
+              <div class="meter"><output id="amps">0.0 A</output><span>跳闸阈值 2.0 A</span><div class="track"><i></i></div></div>
+              <p id="mission" role="status"></p>
+              <div id="branches">
+                <button data-amps="3">台灯 <small>0.3 A</small></button><button data-amps="5">风扇 <small>0.5 A</small></button>
+                <button data-amps="11">加热器 <small>1.1 A</small></button><button data-amps="4">音箱 <small>0.4 A</small></button>
+              </div>
+              <p>按目标接通支路，每次达标得 10 分。过载会断电并扣 5 分。</p>
+              <button class="action" id="gameAction">开始挑战</button>
             </div>
           </div>
         </div>
-
-        <!-- Tab B: Physics Circuit Overload Mini-Game -->
-        <div class="showcase-panel" id="t1PanelGame" role="tabpanel" aria-labelledby="t1TabGame" hidden>
-          <div class="prompt-strip">
-            <span class="ps-tag">用户原话</span>
-            <p>“把并联电路过载变成一个 60 秒小游戏：既要尽量多点灯拿分，又不能超过 2.0A 跳闸。”</p>
-            <span class="ps-meta">ChatGame · 物理规则内核</span>
-          </div>
-
-          <div class="game-grid">
-            <div class="game-board-card">
-              <div class="game-hud">
-                <div><span>剩余</span><strong id="cgTime">60s</strong></div>
-                <div><span>得分</span><strong id="cgScore">0</strong></div>
-                <div><span>总电流</span><strong id="cgCurrent" class="is-safe">0.00A</strong></div>
-                <div><span>保险丝</span><strong id="cgStatus">正常</strong></div>
-              </div>
-
-              <div class="meter-wrap" aria-label="总电流安全仪">
-                <div class="meter-track">
-                  <div class="meter-safe-zone"></div>
-                  <div class="meter-fill" id="cgMeterFill"></div>
-                </div>
-                <div class="meter-scale"><span>0.0A</span><span>安全线 2.0A</span><span>过载 3.0A</span></div>
-              </div>
-
-              <div class="branch-grid" id="cgBranches">
-                <button type="button" class="branch-card" data-branch="0">
-                  <span class="br-lamp"></span>
-                  <strong>支路 A · 书桌灯</strong>
-                  <span class="br-spec">需 0.85A · +2 分/秒</span>
-                </button>
-                <button type="button" class="branch-card" data-branch="1">
-                  <span class="br-lamp"></span>
-                  <strong>支路 B · 风扇</strong>
-                  <span class="br-spec">需 0.95A · +3 分/秒</span>
-                </button>
-                <button type="button" class="branch-card" data-branch="2">
-                  <span class="br-lamp"></span>
-                  <strong>支路 C · 加热杯垫</strong>
-                  <span class="br-spec">需 1.25A · +5 分/秒</span>
-                </button>
-              </div>
-
-              <div class="game-controls">
-                <label class="range-row" for="cgResistor">
-                  <span>主路限流电阻</span>
-                  <input id="cgResistor" type="range" min="0" max="100" value="20" />
-                  <strong id="cgResOut">2.0Ω</strong>
-                </label>
-                <div class="game-btns">
-                  <button type="button" class="btn-primary" id="cgStartBtn">开始挑战 60s</button>
-                  <button type="button" class="btn-ghost" id="cgResetBtn">复位保险丝</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="game-side-card">
-              <h3 class="mini-card-title">玩懂真规律，不是枯燥选择题</h3>
-              <p class="mini-card-sub" id="cgTip">先点「开始挑战」，再试着同时打开 3 路电器。电流超过 2.0A 会立刻触发跳闸，拉高主路限流电阻可以把过载拉回安全区。</p>
-              <div class="rule-list">
-                <div class="rule-item"><span>规律 1</span><p>并联支路越开越多，总电流按支路电流相加升高。</p></div>
-                <div class="rule-item"><span>规律 2</span><p>串联限流电阻越大，总电流压得越稳，但得分效率也会平衡变化。</p></div>
-                <div class="rule-item"><span>安全边界</span><p>一旦超过 2.0A 保险丝立刻熔断，必须先减负载再复位。</p></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Tier 2: Plug-in MCU + Fault-Injection Sim (ChatDuino + ChatSim) -->
-    <section class="section" id="tier-2">
-      <div class="container">
-        <div class="sec-head-split">
-          <div>
-            <p class="eyebrow"><span class="step-pill">02</span> 插板即玩 · ChatDuino &amp; ChatSim</p>
-            <h2 class="sec-title">一块 ¥20 常见板子，插线就能造个实用小灯牌。</h2>
-          </div>
-          <p class="sec-side-note">手边还没板子？直接切换左侧「拔线故障」，看看系统怎么按因果教你排错。</p>
-        </div>
-
-        <div class="showcase-panel">
-          <div class="prompt-strip">
-            <span class="ps-tag">用户原话</span>
-            <p>“用一块常见 ESP32 做工位‘开会勿扰’桌面灯牌：按一下切绿/红/关灯，久坐超过 45 分钟黄灯呼吸提醒。”</p>
-            <span class="ps-meta">ChatDuino · 4 根线</span>
-          </div>
-
-          <div class="mcu-grid">
-            <div class="mcu-left">
-              <div class="wiring-card">
-                <div class="wc-head">
-                  <strong>极简接线单（先断电再插线）</strong>
-                  <span class="wc-pill">ESP32</span>
-                </div>
-                <ol class="wire-list">
-                  <li><span class="w-dot is-gnd"></span><span>灯带 / 按键 GND → 板子 <strong>GND</strong></span></li>
-                  <li><span class="w-dot is-pwr"></span><span>灯带 VCC → 板子 <strong>5V / VIN</strong></span></li>
-                  <li><span class="w-dot is-sig"></span><span>状态灯 DIN → 板子 <strong>GPIO18</strong></span></li>
-                  <li><span class="w-dot is-btn"></span><span>按键 SIG → 板子 <strong>GPIO4</strong></span></li>
-                </ol>
-              </div>
-
-              <div class="fault-card">
-                <p class="fault-label">故障注入模拟（零成本先踩坑）</p>
-                <div class="fault-group" role="group" aria-label="故障注入模式">
-                  <button type="button" class="chip-btn is-active" data-mcu-fault="normal">正常接线</button>
-                  <button type="button" class="chip-btn" data-mcu-fault="missing-gnd">拔掉 GND 地线</button>
-                  <button type="button" class="chip-btn" data-mcu-fault="swap-pin">信号脚接反</button>
-                </div>
-                <div class="diag-box" id="mcuDiagBox">
-                  <strong>电路诊断：回路正常</strong>
-                  <p>共地完整、引脚对应正确。点击右侧灯牌按键或拖动久坐滑块即可验证逻辑。</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="mcu-right">
-              <div class="desk-sign" id="deskSign" data-mode="focus" data-fault="normal">
-                <div class="ds-top">
-                  <span class="ds-model">工位灯牌 · ESP32 DevKit</span>
-                  <span class="ds-status-dot" id="dsDot"></span>
-                </div>
-                <div class="ds-face">
-                  <div class="ds-glow" id="dsGlow"></div>
-                  <div class="ds-label" id="dsLabel">工作中 · 欢迎沟通</div>
-                  <div class="ds-sub" id="dsSub">GPIO18 柔绿常亮 · 久坐 20 分钟</div>
-                </div>
-                <div class="ds-bottom">
-                  <button type="button" class="ds-hw-btn" id="dsCycleBtn">按一下实体键（切换状态）</button>
-                </div>
-              </div>
-
-              <div class="mcu-controls">
-                <label class="range-row" for="sitMinutes">
-                  <span>已连续久坐时长</span>
-                  <input id="sitMinutes" type="range" min="0" max="90" value="20" step="5" />
-                  <strong id="sitMinutesOut">20 分钟</strong>
-                </label>
-                <p class="inline-note">提示：拖动超过 <strong>45 分钟</strong> 自动进入久坐提醒态；切到「拔掉 GND」后按实体键灯不会响应，帮你直观理解共地原理。</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Tier 3: Flagship Production Loop (ChatPCB + ChatCAD + ChatSim V2) -->
-    <section class="section is-tinted" id="tier-3">
-      <div class="container">
-        <div class="sec-head-split">
-          <div>
-            <p class="eyebrow"><span class="step-pill">03</span> 完整生产造物 · ChatPCB + ChatCAD + ChatSim V2</p>
-            <h2 class="sec-title">桌面一键实体大按钮，先在网页里按顺手再打样。</h2>
-          </div>
-          <p class="sec-side-note">短按切会议静音（橙红灯），长按确认 AI 指令（绿波纹），拧旋钮调状态灯档位。</p>
-        </div>
-
-        <div class="flow-strip" aria-label="第三阶完整工程步骤">
-          <div class="flow-step"><span>1</span><strong>一句话需求排雷</strong><small>供电 / 引脚冲突体检</small></div>
-          <div class="flow-step"><span>2</span><strong>嘉立创免费画板</strong><small>独立铜皮连通复核 0 断线</small></div>
-          <div class="flow-step"><span>3</span><strong>自动长出 3D 外壳</strong><small>免支撑 · 约 38 分钟打印</small></div>
-          <div class="flow-step"><span>4</span><strong>打样前离线试玩</strong><small>10×10cm 内可领免费券</small></div>
-        </div>
-
-        <div class="showcase-panel">
-          <div class="prompt-strip">
-            <span class="ps-tag">用户原话</span>
-            <p>“做一块放键盘边的小外设：USB-C 插电脑，一颗机械大按键短按静音、长按同意 AI，再加个旋钮和 4 颗灯。”</p>
-            <span class="ps-meta">72 × 48 mm · 2 层板</span>
-          </div>
-
-          <div class="pcb-sim-grid">
-            <div class="pcb-stage">
-              <div class="pcb-stage-tools">
-                <button type="button" class="tool-pill is-active" id="t3CaseBtn">拆开外壳</button>
-                <button type="button" class="tool-pill" id="t3FlipBtn">翻到背面查丝印</button>
-                <button type="button" class="tool-pill" id="t3ResetBtn">重置</button>
-              </div>
-
-              <div class="pcb-perspective">
-                <div class="pcb-assembly" id="pcbAssembly">
-                  <div class="pcb-enclosure" id="pcbEnclosure"></div>
-
-                  <div class="pcb-front">
-                    <div class="pcb-silk-top">
-                      <span>DESK AGREE KEY · V1.0</span>
-                      <span>72×48mm · USB-C</span>
-                    </div>
-
-                    <div class="pcb-led-bar" id="pcbLedBar" aria-label="4 颗状态灯">
-                      <span class="pcb-led" data-led="0"><i></i>L1</span>
-                      <span class="pcb-led" data-led="1"><i></i>L2</span>
-                      <span class="pcb-led" data-led="2"><i></i>L3</span>
-                      <span class="pcb-led" data-led="3"><i></i>L4</span>
-                    </div>
-
-                    <div class="pcb-controls-deck">
-                      <button type="button" class="mech-key" id="mechKeyBtn" aria-label="按住或点击机械大按钮">
-                        <span class="mech-cap" id="mechCapText">同意 / 静音</span>
-                        <span class="mech-sub">短按静音 · 长按确认</span>
-                      </button>
-
-                      <div class="knob-unit">
-                        <div class="knob-dial" id="knobDial" aria-hidden="true"><span></span></div>
-                        <div class="knob-btns">
-                          <button type="button" class="knob-btn" id="knobDownBtn" aria-label="旋钮向左转">−1</button>
-                          <button type="button" class="knob-btn" id="knobUpBtn" aria-label="旋钮向右转">+1</button>
-                        </div>
-                        <span class="knob-lbl" id="knobValOut">档位 2 / 4</span>
-                      </div>
-                    </div>
-
-                    <div class="pcb-usbc-port" aria-hidden="true">USB-C</div>
-                  </div>
-
-                  <div class="pcb-back">
-                    <div class="pcb-silk-top">
-                      <span>背面视图（已水平翻正）</span>
-                      <span>检查丝印正字</span>
-                    </div>
-                    <div class="pcb-back-body">
-                      <p class="pcb-back-logo">ChatMaker · Rich Innovation</p>
-                      <ul class="pcb-back-checks">
-                        <li>铜皮与过孔独立连通复核：0 悬浮孤线</li>
-                        <li>USB-C 金属壳下方已设禁止走正极线区</li>
-                        <li>四脚按键已接对角两脚，杜绝常通误触</li>
-                        <li>背面元件与丝印方向已校对为正字</li>
-                      </ul>
-                    </div>
-                    <div class="pcb-silk-top">
-                      <span>4×M2.5 安装孔</span>
-                      <span>打样前可领 10cm 内免费券</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="pcb-side">
-              <div class="pcb-audit-card">
-                <div class="pac-head">
-                  <strong>自动化需求验收</strong>
-                  <span class="pac-badge">4 / 4 通过</span>
-                </div>
-                <div class="pac-row"><span>上电默认两颗绿灯就绪</span><span class="pac-ok">通过</span></div>
-                <div class="pac-row"><span>短按切静音橙红灯并响提示音</span><span class="pac-ok">通过</span></div>
-                <div class="pac-row"><span>长按发出 AI 确认指令并回绿</span><span class="pac-ok">通过</span></div>
-                <div class="pac-row"><span>旋钮增减联动 4 颗状态灯档位</span><span class="pac-ok">通过</span></div>
-              </div>
-
-              <div class="pcb-log-card">
-                <div class="pac-head">
-                  <strong>实时交互日志</strong>
-                  <span class="pac-sub">WebAudio 机械轴音效</span>
-                </div>
-                <div class="pcb-log" id="pcbLog"></div>
-              </div>
-
-              <div class="pcb-easter-egg">
-                <div class="ee-copy">
-                  <strong>彩蛋：不止功能板，还能把画做成电路板</strong>
-                  <p>支持沉金露铜与板材透光，也能做免电池 NFC 徽章。</p>
-                </div>
-                <div class="ee-swatches" role="group" aria-label="PCB 工艺质感切换">
-                  <button type="button" class="swatch-btn is-active" data-pcb-ink="#15181C">黑底沉金</button>
-                  <button type="button" class="swatch-btn" data-pcb-ink="#145938">经典绿油</button>
-                  <button type="button" class="swatch-btn" data-pcb-ink="#133F82">深海蓝</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Flagship Archive: Cyber Fish Tank + All 7 Live Modules -->
-    <section class="section" id="flagship">
-      <div class="container">
-        <div class="sec-head-split">
-          <div>
-            <p class="eyebrow">旗舰综合作品 · 完整串联四项能力</p>
-            <h2 class="sec-title">桌面赛博鱼缸：看看进阶天花板长什么样。</h2>
-          </div>
-          <div class="segmented" role="tablist" aria-label="赛博鱼缸视角切换">
-            <button type="button" class="seg-btn is-active" role="tab" data-fw-tab="video" aria-selected="true">真机实拍</button>
-            <button type="button" class="seg-btn" role="tab" data-fw-tab="cad" aria-selected="false">3D 外壳拖拽</button>
-            <button type="button" class="seg-btn" role="tab" data-fw-tab="sim" aria-selected="false">真 WASM 仿真</button>
-          </div>
-        </div>
-
-        <div class="flagship-shell">
-          <!-- View 1: Real Video -->
-          <div class="fw-pane" id="fwPaneVideo">
-            <div class="fw-video-stage">
-              <div class="fw-phone-frame">
-                <video id="tankVideo" src="assets/cyber-fishtank.mp4" poster="assets/cyber-fishtank-poster.jpg" muted loop playsinline preload="metadata"></video>
-                <div class="vid-btns">
-                  <button type="button" class="vid-glass" id="toggleMuteBtn" aria-label="开启声音" aria-pressed="false">
-                    <span id="muteLabel">开启声音</span>
-                  </button>
-                  <button type="button" class="vid-glass" id="replayBtn" aria-label="重播视频">重播</button>
-                </div>
-              </div>
-              <div class="fw-copy-col">
-                <h3>从 ESP-Mosaico 固件到分光棱镜桌面摆件</h3>
-                <p>敲两下桌面，鱼群游过来冒爱心；倾斜机身，水面跟着真实重力晃动。同时配套了可远程养鱼的网页后台、4 件免支撑 3D 打印外壳，以及直接跑在浏览器里的真机 C++ 固件。</p>
-                <div class="fw-metrics">
-                  <div><strong>4 件</strong><span>参数化 STL 外壳</span></div>
-                  <div><strong>约 56 分</strong><span>A1 免支撑打印</span></div>
-                  <div><strong>95 KB</strong><span>同源 WASM 固件</span></div>
-                </div>
-                <div class="fw-jump-links">
-                  <button type="button" class="chip-btn" data-fw-jump="cad">拖动真实 3D 外壳 →</button>
-                  <button type="button" class="chip-btn" data-fw-jump="sim">体验真机重力仿真 →</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- View 2: Real 3D STL Viewer (reuses real-stl-viewer.js untouched) -->
-          <div class="fw-pane" id="fwPaneCad" hidden>
-            <div id="ch-cad">
-              <div class="fw-subbar">
-                <span>真实 4 件 STL 模型（外壳、压框、底托、撑脚）</span>
-                <div class="fw-subpills">
-                  <button type="button" class="sub-pill is-active" data-cad-sub="explode" aria-pressed="true">爆炸拆解</button>
-                  <button type="button" class="sub-pill" data-cad-sub="plate" aria-pressed="false">3D 打印排盘</button>
-                  <button type="button" class="sub-pill" data-cad-sub="real" aria-pressed="false">装机实拍</button>
-                </div>
-              </div>
-              <div class="stl-viewport" id="stlViewport">
-                <div class="stl-loading" id="stlLoading">正在加载真实 4 件 STL 模型...</div>
-                <span class="stl-drag-hint" id="stlDragHint">按住鼠标 / 手指拖动 360° 旋转</span>
-                <canvas id="stlCanvas" aria-label="ESP-Mosaico 真实 3D STL 交互模型"></canvas>
-                <img id="stlFallbackImg" class="stl-fallback-img" src="assets/cad_frames/stl_10.jpg" alt="ESP-Mosaico 真实 4 件 STL 模型爆炸图" width="960" height="600" hidden />
-                <div class="cad-real-wrap" id="cadRealWrap" hidden>
-                  <img src="assets/cad-real-finish.jpg" alt="赛博鱼缸组装点亮实拍" width="1600" height="1000" />
-                </div>
-              </div>
-              <div class="cad-bottom-bar" id="cadBarExplode">
-                <label class="stl-scrub-label" for="stlExplodeSlider">
-                  <span>合体</span>
-                  <input id="stlExplodeSlider" type="range" min="0" max="100" value="85" step="1" />
-                  <span>爆炸</span>
-                  <strong id="stlExplodePct">85%</strong>
-                </label>
-                <div class="cad-btns">
-                  <button type="button" class="cad-action-sm is-dark" id="btnStlExplode">爆炸拆解</button>
-                  <button type="button" class="cad-action-sm" id="btnStlAssemble">一键合体</button>
-                  <button type="button" class="cad-action-sm" id="btnStlReset">重置视角</button>
-                </div>
-              </div>
-              <div class="cad-bottom-bar" id="cadBarPlate" hidden>
-                <span class="cad-meta-note">真实 4 件套 · <strong>Bambu Lab A1</strong> 白色 PETG · 免支撑平放</span>
-                <span class="cad-meta-note"><strong>约 56 分钟</strong> · 33.7g</span>
-              </div>
-              <div class="cad-bottom-bar" id="cadBarReal" hidden>
-                <span class="cad-meta-note">50mm 分光棱镜嵌入顶框，USB-C 直连供电即摆工位。</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- View 3: Real WASM 3D Simulator (reuses real-sim-3d.js untouched) -->
-          <div class="fw-pane" id="fwPaneSim" hidden>
-            <div id="ch-sim">
-              <div class="fw-subbar">
-                <span id="simFwBadge">AquariumEngine.h · WASM 加载中</span>
-                <span class="cad-meta-note" id="simStyleOut">3D 像素</span>
-              </div>
-              <div class="sim3d-viewport" id="sim3dViewport">
-                <div class="stl-loading" id="sim3dLoading">正在启动真机同源 WASM 固件...</div>
-                <span class="stl-drag-hint">按住拖动：左右倾 / 前后俯仰 · 轻点敲玻璃</span>
-                <span class="sim-readout-pill">左右 <strong id="simRollOut">0°</strong> · 前后 <strong id="simPitchOut">0°</strong></span>
-                <canvas id="sim3dCanvas" aria-label="ESP-Mosaico 3D 立体真实固件仿真机"></canvas>
-              </div>
-              <div class="sim-bottom-bar">
-                <div class="sim-axes-row">
-                  <label class="sim-axis" for="simRollSlider">
-                    <span>左右</span>
-                    <input id="simRollSlider" type="range" min="-35" max="35" value="0" step="1" />
-                  </label>
-                  <label class="sim-axis" for="simPitchSlider">
-                    <span>前后</span>
-                    <input id="simPitchSlider" type="range" min="-28" max="28" value="0" step="1" />
-                  </label>
-                </div>
-                <div class="sim-bar-btns">
-                  <button type="button" class="sim-mini-btn is-dark" id="simKnockBtn">轻敲玻璃</button>
-                  <button type="button" class="sim-mini-btn" id="simShakeBtn">摇一摇切画风</button>
-                  <button type="button" class="sim-mini-btn" id="simFeedBtn">撒鱼食</button>
-                  <button type="button" class="sim-mini-btn" id="simZeroBtn">摆正</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- All 7 Modules Live Matrix -->
-        <div class="modules-strip" aria-label="七大模块上线状态">
-          <div class="mod-item"><span class="mod-live">已上线</span><strong>ChatWeb</strong><small>零外链单页与交互台</small></div>
-          <div class="mod-item"><span class="mod-live">已上线</span><strong>ChatGame</strong><small>6 大物理游戏底盘</small></div>
-          <div class="mod-item"><span class="mod-live">已上线</span><strong>ChatDuino</strong><small>接线、编译与烧录</small></div>
-          <div class="mod-item"><span class="mod-live">已上线</span><strong>ChatSim V2</strong><small>故障注入与离线试玩</small></div>
-          <div class="mod-item"><span class="mod-live">已上线</span><strong>ChatPCB</strong><small>排雷、画板与独立验板</small></div>
-          <div class="mod-item"><span class="mod-live">已上线</span><strong>ChatCAD</strong><small>参数外壳与打印质检</small></div>
-          <div class="mod-item"><span class="mod-live">已上线</span><strong>ChatMini</strong><small>小程序与蓝牙控板</small></div>
-          <div class="mod-item is-next"><span class="mod-soon">打磨中</span><strong>云端台 &amp; MCP</strong><small>免安装在线共创</small></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Boards + One-Minute Unified Install/Update + Contact -->
-    <section class="section is-tinted" id="boards">
-      <div class="container">
-        <div class="sec-head-split">
-          <div>
-            <p class="eyebrow">已适配硬件生态</p>
-            <h2 class="sec-title">手里有哪块板，就能直接开干。</h2>
-          </div>
-          <p class="sec-side-note">内置 35+ 常用元器件接线卡；新开发板拍正反面照片即可协作接入。</p>
-        </div>
-
-        <div class="boards-grid">
-          <article class="board-group">
-            <h3>Arduino 经典家族</h3>
-            <div class="board-tags">
-              <span class="board-tag">UNO R3</span>
-              <span class="board-tag">经典 Nano</span>
-              <span class="board-tag">Mega 2560</span>
-              <span class="board-tag">UNO R4 WiFi</span>
-            </div>
-            <p>独立编译烧录工具链，内置浏览器仿真，入门灯效、按键与传感器零阻力。</p>
-          </article>
-
-          <article class="board-group">
-            <h3>ESP32 全系家族</h3>
-            <div class="board-tags">
-              <span class="board-tag">ESP32 DevKit V1</span>
-              <span class="board-tag">S3 / C3 / C6</span>
-              <span class="board-tag">ESP-Mosaico</span>
-              <span class="board-tag">微雪 S3 触屏</span>
-              <span class="board-tag">XIAO S3</span>
-            </div>
-            <p>Wi-Fi / 蓝牙联网、触控界面与桌面摆件，打通网页、小程序和硬件联动。</p>
-          </article>
-
-          <article class="board-group">
-            <h3>主流科创教具</h3>
-            <div class="board-tags">
-              <span class="board-tag">星核板 v4.2.2</span>
-              <span class="board-tag">掌控板 V2 / V3</span>
-              <span class="board-tag">micro:bit V2</span>
-              <span class="board-tag">行空板 M10 / K10</span>
-            </div>
-            <p>贴合实验室常用板卡，提供中文因果排错与免装冗余软件的轻量编译路线。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="try">
-      <div class="container">
-        <div class="sec-head-split">
-          <div>
-            <p class="eyebrow">一分钟上手</p>
-            <h2 class="sec-title">新老朋友同一句口令，直接发给你的 Agent。</h2>
-          </div>
-        </div>
-
-        <div class="try-card">
-          <div class="try-toolbar">
-            <div class="segmented" role="tablist" aria-label="选择你的使用方式">
-              <button type="button" class="seg-btn is-active" role="tab" id="tabAgent" aria-selected="true" aria-controls="panelAgent">我有桌面 Agent</button>
-              <button type="button" class="seg-btn" role="tab" id="tabWeb" aria-selected="false" aria-controls="panelWeb">我只用网页版 AI</button>
-            </div>
-            <div class="mirror-switch" id="mirrorSwitch" role="group" aria-label="选择仓库镜像">
-              <button type="button" class="mirror-btn is-active" data-mirror="gitee" aria-pressed="true">国内镜像 · Gitee</button>
-              <button type="button" class="mirror-btn" data-mirror="github" aria-pressed="false">GitHub</button>
-            </div>
-          </div>
-
-          <div class="try-panel" id="panelAgent" role="tabpanel" aria-labelledby="tabAgent">
-            <p class="host-note">适用于 WorkBuddy · Codex · Cursor · Claude Code · Trae 等支持 Skill 的 AI 工具</p>
-            <div class="prompt-box"><pre class="prompt-text" id="promptText" tabindex="0"></pre></div>
-            <div class="try-action-row">
-              <button type="button" class="btn-primary btn-copy-main" id="copyMainBtn">
-                <span id="copyMainLabel">一键复制通用口令</span>
-              </button>
-              <a class="link-quiet" id="repoInlineLink" href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">打开仓库主页 →</a>
-            </div>
-            <div class="starter-section">
-              <p class="starter-label">装好之后，你可以直接复制这些需求开干：</p>
-              <div class="starter-grid">
-                <button type="button" class="starter-chip" data-prompt="帮我做一个暖白极简的番茄专注台，带雨声和暖噪白噪音，零外链单文件 HTML">
-                  <span>“做个带雨声白噪音的番茄专注台（零硬件 HTML）”</span>
-                  <strong>复制</strong>
-                </button>
-                <button type="button" class="starter-chip" data-prompt="用 ESP32 和 4 根线做个工位开会勿扰灯牌，先帮我在浏览器模拟接线和拔线排错">
-                  <span>“做个 ESP32 工位勿扰灯牌并先模拟拔线排错”</span>
-                  <strong>复制</strong>
-                </button>
-                <button type="button" class="starter-chip" data-prompt="帮我设计一块桌面一键实体大按钮：短按静音、长按确认 AI，先出离线试玩页再准备打样">
-                  <span>“设计桌面一键实体大按钮，先试玩再打样”</span>
-                  <strong>复制</strong>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="try-panel" id="panelWeb" role="tabpanel" aria-labelledby="tabWeb" hidden>
-            <h3 style="margin:0 0 8px;font-size:19px;">平时只用网页对话 AI？两分钟就能切过来。</h3>
-            <p style="margin:0;color:var(--ink-secondary);font-size:14px;">普通网页版无法直接安装本地 Skill 插件。任选一款免费桌面 Agent，粘贴上面那句口令即可使用。</p>
-            <div class="steps-grid">
-              <div class="step-item"><span class="step-num">01</span><h4>装一款桌面 AI 工具</h4><p>推荐 <strong>WorkBuddy</strong>、<strong>Trae</strong> 或 <strong>Cursor</strong>，支持直接读取并执行本地工具。</p></div>
-              <div class="step-item"><span class="step-num">02</span><h4>粘入通用安装口令</h4><p>国内优先选 Gitee 镜像，自动识别是新安装还是升级到最新主分支。</p></div>
-              <div class="step-item"><span class="step-num">03</span><h4>或预约云端在线版</h4><p>打开浏览器即可使用的云端造物台正在打磨，加下方大卫微信备注 <strong>ChatMaker</strong>。</p></div>
-            </div>
-            <div class="try-action-row">
-              <button type="button" class="btn-primary" id="switchToAgentBtn">切回复制通用口令</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section is-tinted" id="contact">
-      <div class="container">
-        <div class="contact-grid">
-          <div>
-            <p class="eyebrow">一起把点子做出来</p>
-            <h2 class="sec-title">想交流、共建或适配新板子，直接找大卫。</h2>
-            <div class="contact-points">
-              <div class="contact-point"><h3>个人与成人创客</h3><p>做出真正自己天天会用的桌面小工具、小游戏和效率外设。</p></div>
-              <div class="contact-point"><h3>课堂与黑客松共创</h3><p>把三阶造物链路带进校园课程、研学活动与创客工作坊。</p></div>
-              <div class="contact-point"><h3>新板卡与模块适配</h3><p>拍一张正反面照片、说一句想做的效果，一起补齐工具链。</p></div>
-            </div>
-            <div class="repo-links">
-              <a class="link-quiet" href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">Gitee 国内镜像 →</a>
-              <a class="link-quiet" href="https://github.com/Amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">GitHub 主仓库 →</a>
-            </div>
-          </div>
-          <aside class="qr-card" aria-label="大卫老师微信二维码">
-            <div class="qr-frame"><img src="assets/wechat-david-qr.png" alt="大卫老师微信二维码，添加请备注 ChatMaker" width="641" height="641" /></div>
-            <h3 class="qr-title">添加大卫微信</h3>
-            <p class="qr-pill">添加请备注：ChatMaker</p>
-            <p class="qr-desc">反馈体验、提新案例想法、新板适配或预约云端内测。</p>
-          </aside>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p style="margin:0;">ChatMaker · 瑞驰创新（Rich Innovation）开源项目 · Apache-2.0</p>
-      <div class="footer-links">
-        <a href="https://gitee.com/amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">Gitee</a>
-        <a href="https://github.com/Amasun93/ChatMaker" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#top">回到顶部</a>
       </div>
     </div>
-  </footer>
+  </section>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <section id="ch-duino" class="screen" data-chapter="duino">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="label"><b>02</b> 插板即玩</p><h2>让桌牌替你说「开会勿扰」。</h2></div>
+        <p>ChatDuino · ChatSim</p>
+      </div>
+      <div class="studio-window">
+        <div class="studio-stage" data-beat="1">
+          <div class="beat">
+            <small>01 / 03　I²C 接线图</small>
+            <h3>对照两端的名字，接好四根线</h3>
+            <div class="pins">
+              <div>显示屏 <strong>ESP32</strong></div>
+              <div>VCC<i>供电</i>3V3</div><div>GND<i>共地</i>GND</div>
+              <div>SDA<i>数据</i>GPIO21</div><div>SCL<i>时钟</i>GPIO22</div>
+            </div>
+            <p>本例使用 3.3 V 屏幕。接线前先断电，核对板子上的标记。</p>
+          </div>
+          <div class="beat" hidden>
+            <small>02 / 03　USB-C 串口烧录演示</small>
+            <h3>把提醒程序写进开发板</h3>
+            <pre><em>desk_sign_fw.bin</em>
+ESP32   ·   I²C  21 / 22
+DISPLAY     开会勿扰
+REMINDER    45 min</pre>
+          </div>
+          <div class="result hardware" hidden>
+            <div class="photo">
+              <img src="assets/case-desk-sign.jpg" alt="开会勿扰桌牌与 ESP32 开发板" width="1344" height="756" loading="lazy">
+              <svg id="display" viewBox="0 0 1344 756" aria-hidden="true" hidden>
+                <g transform="matrix(1 .17 -.085 1 336 239)">
+                  <rect width="458" height="254" rx="15" fill="#1c1c1e"/>
+                  <rect id="lightStrip" x="43" y="45" width="370" height="26" rx="13"/>
+                  <text x="228" y="195" text-anchor="middle" font-size="85" fill="#fff"></text>
+                </g>
+              </svg>
+            </div>
+            <div class="console">
+              <div id="signModes" class="switch"><button aria-pressed="false">空闲可聊</button><button aria-pressed="true">开会勿扰</button><button aria-pressed="false">深度专注</button></div>
+              <label class="row">久坐 <input id="minutes" type="range" min="0" max="60" value="30"><output id="elapsed">30 min</output><span id="reminder"></span></label>
+              <div id="faults" class="row"><button aria-pressed="true">正常接线</button><button aria-pressed="false">拔掉 GND</button><button aria-pressed="false">反接 SDA↔SCL</button></div>
+              <p id="mcuDiagBox" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <script src="app.js?v=v7_261229"></script>
-  <script src="v7-demos.js?v=v7_261229"></script>
-  <script type="module" src="real-stl-viewer.js?v=v7_261229"></script>
-  <script type="module" src="real-sim-3d.js?v=v7_261229"></script>
+  <section id="ch-pcb" class="screen" data-chapter="pcb">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="label"><b>03</b> 完整造物</p><h2>给「一键同意」做个实体按钮。</h2></div>
+        <p>ChatPCB · ChatCAD · ChatSim V2</p>
+      </div>
+      <div class="studio-window">
+        <div class="studio-stage" data-beat="1">
+          <div class="beat">
+            <small>01 / 03　Gate 0 · 打板前检查</small>
+            <h3>这块板子能用免费券吗？</h3>
+            <div class="gate">
+              <div class="footprint"><span>72 × 48 mm</span></div>
+              <div>嘉立创 10 × 10 cm 免费打板券<br>板框尺寸符合<br>BOM 器件齐套</div>
+            </div>
+            <p>下单前由你逐项确认，实际用券以结算页为准。</p>
+            <div class="gates">核对文件 → 选工艺 → 查价格 → 确认下单</div>
+          </div>
+          <div class="beat" hidden>
+            <small>02 / 03　工程检查演示</small>
+            <h3>走线通不通？外壳合不合？</h3>
+            <div class="checks">
+              <div>ChatPCB · Gerber 铜皮独立连通检查<b>0 断线</b></div>
+              <div>ChatCAD · 8° 外壳装配检查<b>0 干涉</b></div>
+            </div>
+          </div>
+          <div class="result hardware" hidden>
+            <div class="photo" id="device">
+              <div class="rotor">
+                <div class="front">
+                  <img src="assets/case-agree-button.jpg" width="1344" height="756" loading="lazy" alt="橙色机械按键、滚花旋钮和四颗状态灯">
+                  <button id="key" aria-label="橙色大按键，短按静音，长按确认 AI"></button>
+                  <button id="knob" aria-label="旋转一档，四档后回到一档"></button>
+                  <div id="leds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="board" hidden>
+                  <svg viewBox="0 0 480 320" role="img" aria-label="一键同意主板走线与丝印示意">
+                    <defs>
+                      <g id="pad"><circle r="10" fill="#dbb16b"/><circle r="6" fill="#14161a"/></g>
+                      <g id="pads" fill="#dbb16b"><rect x="0" width="8" height="17" rx="2"/><rect x="13" width="8" height="17" rx="2"/><rect x="26" width="8" height="17" rx="2"/><rect x="39" width="8" height="17" rx="2"/><rect x="52" width="8" height="17" rx="2"/><rect x="65" width="8" height="17" rx="2"/><rect x="78" width="8" height="17" rx="2"/><rect x="91" width="8" height="17" rx="2"/><rect x="104" width="8" height="17" rx="2"/><rect x="117" width="8" height="17" rx="2"/></g>
+                      <g id="routes" fill="none" stroke="currentColor" stroke-width="2" opacity=".6">
+                        <path d="M160 49v10l-54 54H66l-18 18v60l32 32"/><path d="M173 49v15l-54 54H71l-18 18v60l32 32"/><path d="M186 49v20l-54 54H76l-18 18v60l32 32"/><path d="M199 49v25l-54 54H81l-18 18v60l32 32"/><path d="M212 49v30l-54 54H86l-18 18v60l32 32"/><path d="M225 49v35l-54 54H91l-18 18v60l32 32"/>
+                      </g>
+                    </defs>
+                    <rect x="1" y="1" width="478" height="318" rx="24" fill="var(--mask)" stroke="currentColor"/>
+                    <use href="#pad" x="27" y="27"/><use href="#pad" x="453" y="27"/><use href="#pad" x="27" y="293"/><use href="#pad" x="453" y="293"/>
+                    <use href="#pads" x="160" y="32"/><use href="#pads" x="194" y="271"/>
+                    <use href="#routes"/><use href="#routes" transform="translate(480 320) rotate(180)"/>
+                    <g fill="currentColor" font-family="monospace" font-size="15">
+                      <text x="53" y="33">USB-C</text><text x="342" y="33">REV 1.0</text>
+                      <text x="53" y="298">72 × 48 mm</text><text x="349" y="298">CM / 03</text>
+                    </g>
+                    <g id="components" stroke="#d6ac61" stroke-width="4" fill="#282b31">
+                      <rect x="157" y="116" width="80" height="80" rx="6"/><circle cx="325" cy="153" r="40"/>
+                      <path d="M193 196v28l47 47M287 153h-50M325 113V80l-31-31" fill="none"/>
+                      <use href="#pad" x="175" y="134"/><use href="#pad" x="218" y="178"/><circle cx="325" cy="153" r="14"/>
+                      <text x="178" y="163" fill="#fff" stroke="none">SW1</text>
+                    </g>
+                    <g id="silk" text-anchor="middle" fill="currentColor" font-family="monospace">
+                      <text x="240" y="150" font-size="27">ChatMaker</text><text x="240" y="180">AGREE / V1.0</text>
+                      <text x="240" y="214" font-size="18">丝印检查 ✓　0 断线</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="console">
+              <div class="row controls">
+                <button id="press">短按静音 · 长按确认 AI</button>
+                <button id="less" aria-label="降低一档">−</button><output id="level"></output><button id="more" aria-label="升高一档">+</button>
+              </div>
+              <div class="row">
+                <span id="keyState" role="status"></span><button id="shell">开壳看主板</button><button id="flip">翻面看背面丝印</button>
+              </div>
+              <div class="row" id="colors"><span>板色</span><button aria-pressed="true">黑沉金</button><button aria-pressed="false">墨绿</button><button aria-pressed="false">哑光白</button></div>
+              <p>可定制徽章图案或 NFC 彩蛋。仿真场景 4/4 测试通过。</p>
+              <code>examples/chatsim/desk-agree-button.scene.json</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="aquarium">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="label"><b>04</b> 旗舰综合案例</p><h2>桌面赛博鱼缸</h2></div>
+        <p>把三阶能力串起来。敲两下桌面，这只桌面宠就会冒爱心。</p>
+      </div>
+      <div class="lab">
+        <article>
+          <h3>真机实拍</h3>
+          <video id="tankVideo" src="assets/cyber-fishtank.mp4" poster="assets/cyber-fishtank-poster.jpg" muted playsinline loop preload="metadata"></video>
+          <div class="row"><button id="playVideo">播放</button><button id="toggleMuteBtn">开启声音</button><button id="replayBtn">重播</button></div>
+        </article>
+        <article id="ch-cad">
+          <h3>360° 外壳 <small>4 件 STL</small></h3>
+          <div id="stlViewport" class="viewport">
+            <p id="stlLoading">正在加载 4 件 STL…</p>
+            <span id="stlDragHint">拖动旋转</span>
+            <canvas id="stlCanvas" aria-label="可旋转的鱼缸外壳模型"></canvas>
+            <img id="stlFallbackImg" src="assets/cad_frames/stl_10.jpg" alt="四件外壳拆解图" hidden>
+            <div id="cadRealWrap" hidden><img src="assets/cad-real-finish.jpg" alt="装好 50 mm 棱镜的鱼缸"></div>
+          </div>
+          <div class="row switch">
+            <button data-cad-sub="explode" aria-pressed="true">爆炸图</button><button data-cad-sub="plate" aria-pressed="false">打印排盘</button><button data-cad-sub="real" aria-pressed="false">装机实拍</button>
+          </div>
+          <div id="cadBarExplode">
+            <label class="row">拆解 <input id="stlExplodeSlider" type="range" value="85"><output id="stlExplodePct">85%</output></label>
+            <div class="row"><button id="btnStlExplode">爆炸拆解</button><button id="btnStlAssemble">一键合体</button><button id="btnStlReset">重置视角</button></div>
+          </div>
+          <div id="cadBarPlate" hidden><img src="assets/cad_frames/stl_plate.jpg" alt="免支撑打印排盘">A1 · PETG 免支撑<br>约 56 分钟 · 33.7 g</div>
+          <p id="cadBarReal" hidden>50 mm 分光棱镜装进顶框，接入 USB-C 供电。</p>
+        </article>
+        <article id="ch-sim">
+          <h3>双轴倾角仿真 <small id="simStyleOut">C++ WASM</small></h3>
+          <div class="viewport" id="sim3dViewport">
+            <p id="sim3dLoading">正在启动真机同源固件…</p>
+            <canvas id="sim3dCanvas" aria-label="拖动机身向前后左右倾斜"></canvas>
+          </div>
+          <p id="simFwBadge">C++ WASM 加载中</p>
+          <label class="row">左右 <input type="range" min="-35" max="35" value="0" id="simRollSlider"><output id="simRollOut">0°</output></label>
+          <label class="row">前后 <input type="range" min="-28" max="28" value="0" id="simPitchSlider"><output id="simPitchOut">0°</output></label>
+          <div class="row"><button id="simKnockBtn">轻敲玻璃</button><button id="simShakeBtn">摇一摇</button><button id="simFeedBtn">撒鱼食</button><button id="simZeroBtn">摆正</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="modules" class="screen">
+    <div class="wrap">
+      <div class="head"><div><p class="label"><b>05</b> 模块与开发板</p><h2>七个模块，按需搭配。</h2></div></div>
+      <div class="modules">
+        <div><h3>ChatWeb</h3><p>网页与交互工具</p><small>已上线</small></div>
+        <div><h3>ChatGame</h3><p>浏览器小游戏</p><small>已上线</small></div>
+        <div><h3>ChatDuino</h3><p>单片机固件直刷</p><small>已上线</small></div>
+        <div><h3>ChatSim V2</h3><p>声明式动态仿真与自动测试</p><small>已上线</small></div>
+        <div><h3>ChatPCB</h3><p>原理图、PCB 与独立 Gerber 体检</p><small>已上线</small></div>
+        <div><h3>ChatCAD</h3><p>参数化 3D 外壳与免支撑排盘</p><small>已上线</small></div>
+        <div><h3>ChatMini</h3><p>轻量小工具与扩展</p><small>已上线</small></div>
+        <div><h3>云端台 &amp; MCP</h3><p>在线造物与工具连接</p><small>打磨中</small></div>
+      </div>
+      <div class="boards"><strong>支持开发板</strong><span>ESP-Mosaico</span><span>ESP32-S3</span><span>ESP32</span><span>Arduino UNO / Nano</span><span>RP2040</span><span>STM32 常见核心板</span></div>
+    </div>
+  </section>
+  <section id="try" class="screen">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="label"><b>06</b> 上手</p><h2>把这段话发给你的 AI 助手。</h2></div>
+        <div class="switch" id="mirrors"><button data-mirror="gitee" aria-pressed="true">Gitee（国内推荐）</button><button data-mirror="github" aria-pressed="false">GitHub</button></div>
+      </div>
+      <div class="install">
+        <div class="row"><strong>首次安装和更新都用这段提示词</strong><button class="action" id="copyMainBtn"><svg class="icon"><use href="#copy"/></svg>一键复制提示词</button></div>
+        <p id="copyStatus" role="status">适用于能操作本地文件的 AI 助手，如 Codex、Cursor 或 Claude Code。</p>
+        <textarea id="promptText" aria-label="安装或更新 ChatMaker 的提示词" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="contact">
+        <img src="assets/wechat-david-qr.png" alt="大卫微信二维码" loading="lazy" width="104" height="104">
+        <div><h3>联系大卫 · 交流与案例共创</h3><p>微信扫码，添加时请备注 ChatMaker。</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>ChatMaker · Apache-2.0 开源协议 · 零基础 AI 造物工作台</span><a href="#top">回到顶部 ↑</a></footer>
 </body>
 </html>
