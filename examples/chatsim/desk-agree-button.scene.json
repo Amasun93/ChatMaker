@@ -1,0 +1,69 @@
+{
+  "title": "桌面实体一键大按钮 · 会议静音 / AI 确认",
+  "hint": "短按切换会议静音（红灯），长按触发 AI 确认（绿灯），左右转动旋钮调节 4 颗状态灯亮度档位。",
+  "board": {
+    "width_mm": 72,
+    "height_mm": 48,
+    "ink": "黑"
+  },
+  "fast": 1,
+  "initial_state": {
+    "muted": false,
+    "level": 2
+  },
+  "inputs": [
+    { "ref": "SW1", "type": "button", "name": "机械大按钮" },
+    { "ref": "EC1", "type": "encoder", "name": "音量旋钮", "steps": 2, "value": 2 }
+  ],
+  "lights": [
+    { "ref": "LED1", "type": "led", "color": "#22c55e" },
+    { "ref": "LED2", "type": "led", "color": "#22c55e" },
+    { "ref": "LED3", "type": "led", "color": "#f59e0b" },
+    { "ref": "LED4", "type": "led", "color": "#e85d2a" }
+  ],
+  "outputs": [
+    { "ref": "BZ1", "name": "提示蜂鸣器" },
+    { "ref": "HID", "name": "USB 键盘命令" }
+  ],
+  "rules": [
+    {
+      "when": { "event": "init" },
+      "then": { "light": { "LED1": "#22c55e", "LED2": "#22c55e" }, "log": "已就绪：USB-C 免驱连接" }
+    },
+    {
+      "when": { "event": "press", "ref": "SW1" },
+      "then": { "light": { "LED4": "#e85d2a", "LED1": "#000000", "LED2": "#000000" }, "set_state": { "muted": true }, "out": { "BZ1": 1, "HID": 1 }, "log": "触发按键动作：切换静音 / 确认" }
+    },
+    {
+      "when": { "event": "release", "ref": "SW1" },
+      "then": { "out": { "BZ1": 0, "HID": 0 } }
+    },
+    {
+      "when": { "event": "turn", "ref": "EC1" },
+      "then": { "light": { "LED3": "#f59e0b" }, "inc_state": { "level": 1 }, "log": "旋钮调节状态灯与音量档位" }
+    }
+  ],
+  "tests": [
+    {
+      "name": "初始上电绿灯就绪",
+      "steps": [],
+      "until": 0.2,
+      "expect": { "lights": { "LED1": "#22c55e", "LED2": "#22c55e" }, "state": { "muted": false }, "log": ["已就绪：USB-C 免驱连接"] }
+    },
+    {
+      "name": "按下大按钮切换静音亮橙红灯并响提示音",
+      "steps": [[0.2, "press", "SW1"]],
+      "expect": { "lights": { "LED4": "#e85d2a" }, "state": { "muted": true }, "out": { "BZ1": 1, "HID": 1 } }
+    },
+    {
+      "name": "松开后蜂鸣器与按键输出归零",
+      "steps": [[0.2, "press", "SW1"], [0.5, "release", "SW1"]],
+      "expect": { "out": { "BZ1": 0, "HID": 0 } }
+    },
+    {
+      "name": "转动旋钮点亮黄灯并提升档位",
+      "steps": [[0.2, "turn", "EC1", 1]],
+      "expect": { "lights": { "LED3": "#f59e0b" }, "state": { "level": 3 } }
+    }
+  ]
+}
