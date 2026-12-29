@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -27,7 +27,8 @@ function captureErrors(page) {
 
 test.beforeAll(() => {
   workDir = mkdtempSync(join(tmpdir(), "chatgame-pw-"));
-  const py = resolve(".chatmaker-runtime/python/python.exe");
+  const localPy = resolve(".chatmaker-runtime/python/python.exe");
+  const py = process.env.CHATMAKER_TEST_PYTHON || (existsSync(localPy) ? localPy : (process.platform === "win32" ? "python" : "python3"));
   const env = { ...process.env, PYTHONPATH: resolve("runtime") };
 
   const script = `

@@ -1,16 +1,19 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, test } from "@playwright/test";
 
-const pyBin = process.env.CHATMAKER_TEST_PYTHON || "D:\\Projects\\ChatMaker\\.chatmaker-runtime\\python\\python.exe";
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const runtimePython = join(repoRoot, ".chatmaker-runtime", "python", "python.exe");
+const pyBin = process.env.CHATMAKER_TEST_PYTHON || (existsSync(runtimePython) ? runtimePython : (process.platform === "win32" ? "python" : "python3"));
+const runtimeDir = join(repoRoot, "runtime");
 
 function renderDemo(demoId, outPath) {
   execFileSync(pyBin, [
     "-m", "chatmaker.sim", "--demo", demoId, "--output", outPath, "--progress", "none",
-  ], { env: { ...process.env, PYTHONPATH: "D:\\Projects\\ChatMaker\\runtime" } });
+  ], { env: { ...process.env, PYTHONPATH: runtimeDir } });
 }
 
 test("UNO R3 fault injection blocks LED on missing-gnd and recovers on normal", async ({ page, context }) => {
@@ -115,7 +118,7 @@ from chatmaker.web.generator import WebProjectRequest, generate_single_file
 out = pathlib.Path(r"${dir}")
 for g in ("reaction-rush", "dodge-collect", "drag-puzzle"):
     generate_single_file(WebProjectRequest("mini-game", g, "玩法测试", "开始", direction_id=g), out / f"{g}.html")`,
-    ], { env: { ...process.env, PYTHONPATH: "D:\\Projects\\ChatMaker\\runtime" } });
+    ], { env: { ...process.env, PYTHONPATH: runtimeDir } });
 
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
