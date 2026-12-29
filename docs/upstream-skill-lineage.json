@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-29",
+  "description": "ChatMaker 上游开源 Skill / 工具方法论血缘清单：用于周期性盯梢升级、协议核验、安全门禁与主责数字员工维护。",
+  "policy": {
+    "allowed_licenses": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"],
+    "auto_merge_rule": "CI 与本地全量回归测试全绿后，主责数字员工可自主维护并推送到 main（严禁照搬未审计代码或冲掉安全门禁）。"
+  },
+  "sources": [
+    {
+      "id": "easyeda-cli-skill",
+      "repo": "easyeda/easyeda-cli-skill",
+      "url": "https://github.com/easyeda/easyeda-cli-skill",
+      "license": "Apache-2.0",
+      "owner_employee": "阿板",
+      "chatmaker_modules": ["skills/chatpcb", "runtime/chatmaker/pcb"],
+      "last_reviewed_at": "2026-12-29",
+      "last_reviewed_sha": "",
+      "absorption_boundary": "用于本地驱动嘉立创EDA专业版 CLI（lceda-pro/easyeda-pro）与跨平台安装探测；ChatMaker 保留自身 Gate 0 与 4 步安全下单门禁。"
+    },
+    {
+      "id": "huashu-hardware",
+      "repo": "alchaincyf/huashu-hardware",
+      "url": "https://github.com/alchaincyf/huashu-hardware",
+      "license": "MIT",
+      "owner_employee": "阿板",
+      "collaborators": ["阿嵌", "阿模"],
+      "chatmaker_modules": ["skills/chatpcb", "skills/chatsim", "runtime/chatmaker/pcb", "runtime/chatmaker/sim_dynamic.py"],
+      "last_reviewed_at": "2026-12-29",
+      "last_reviewed_sha": "df0bba8",
+      "absorption_boundary": "提纯吸收嘉立创 4.1.x 避坑清单、独立铜皮连通复核思路、换模型 7 项独立审板任务书、离线可玩仿真与自动化需求测试模型；不引入重型本地 .deps 安装依赖到 ChatMaker Core。"
+    },
+    {
+      "id": "superpowers",
+      "repo": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "license": "MIT",
+      "owner_employee": "阿嵌",
+      "chatmaker_modules": ["skills/chatduino/references/debugging-and-robust-firmware.md"],
+      "last_reviewed_at": "2026-12-29",
+      "last_reviewed_sha": "",
+      "absorption_boundary": "蒸馏系统化根因排错与完成前验证方法论，服务青少年创客课堂实板排坑。"
+    },
+    {
+      "id": "amicro-transitions",
+      "repo": "Subhan-code/Amicro--Micro-transitions-",
+      "url": "https://github.com/Subhan-code/Amicro--Micro-transitions-",
+      "license": "MIT",
+      "owner_employee": "阿设",
+      "chatmaker_modules": ["skills/chatweb/references/premium-micro-interactions.md"],
+      "last_reviewed_at": "2026-12-29",
+      "last_reviewed_sha": "",
+      "absorption_boundary": "按需借鉴微交互设计模式，保留 MIT 署名，不盲目引入重型构建依赖。"
+    },
+    {
+      "id": "dwskill",
+      "repo": "Amasun93/dwskill",
+      "url": "https://github.com/Amasun93/dwskill",
+      "license": "private-or-owner",
+      "owner_employee": "阿嵌",
+      "chatmaker_modules": ["skills/chatmaker/references/plain-language-in-the-classroom.md"],
+      "last_reviewed_at": "2026-12-29",
+      "last_reviewed_sha": "73be57386f60b762296d1346691bdd537c6579e6",
+      "absorption_boundary": "随 ChatMaker 打包的课堂“说人话”表达规范，大卫核心观点改动需遵循授权边界。"
+    }
+  ]
+}

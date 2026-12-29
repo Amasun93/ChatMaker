@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 from typing import Any
 
+from ..cli_json import print_json_utf8
 from .audit_bom_cpl import audit_bom_cpl
 from .audit_gerber import audit_gerber
 from .blocks import list_blocks, plan_board
@@ -84,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
             "error": "chatpcb_request_failed",
             "detail": f"{type(exc).__name__}: {exc}",
         }
-    print(json.dumps(result, ensure_ascii=False))
+    print_json_utf8(result)
     return 0 if result.get("success") else 1
 
 

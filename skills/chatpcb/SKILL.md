@@ -36,7 +36,7 @@ For complex 4-layer boards or tight 0-DRC geometric routing, users may optionall
 Never rely solely on the EDA's own "0 DRC" report on an unsaved session. After exporting manufacturing files:
 
 1. Reopen the saved `.eprj3` in a fresh `--headless true` session and re-verify schematic ERC, ratlines (`0`), and detailed PCB DRC (`0`).
-2. Run `chatmaker-pcb` with `audit-gerber` on the exported Gerber folder or `.zip` (verifies closed board outline, 100×100 mm envelope, required layers, and drill-in-bounds clearance).
+2. Run `chatmaker-pcb` with `audit-gerber` on the exported Gerber folder or `.zip` (verifies closed board outline, 100×100 mm envelope, required layers, drill-in-bounds clearance, independent top/bottom copper connectivity clustering, and visual review reminders for back silkscreen and edge connectors).
 3. Run `chatmaker-pcb` with `audit-bom-cpl` on the exported BOM and Pick-and-Place CSVs (verifies 1-to-1 designator match, coordinates inside board outline, Basic vs. Extended feeder fee risk, and hand-solder package warnings).
 4. Run `chatmaker-pcb` with `render-pinout-card` to produce a plain-language Chinese HTML pinout & review card (embedding exported 2D/3D/schematic images when available).
 
@@ -58,6 +58,7 @@ When the user asks to order boards or SMT assembly at JLCPCB:
 - JLCEDA Pro CLI (`lceda-pro`) playbook & programmatic routing tips: [lceda-pro-playbook.md](references/lceda-pro-playbook.md)
 - Fabrication checklist, 4-step order gate & `ChatCAD`/`ChatDuino` handoffs: [delivery-and-handoff.md](references/delivery-and-handoff.md)
 - Optional external high-precision routing engine setup: [optional-copilot-engine.md](references/optional-copilot-engine.md)
+- JLCEDA Pro 4.1.x pitfalls, independent cross-model review brief, SVG look-selection & PCB art/NFC tips: [experience-and-independent-review.md](references/experience-and-independent-review.md)
 
 ## Keep evidence gates honest
 

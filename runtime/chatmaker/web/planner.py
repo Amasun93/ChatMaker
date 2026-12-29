@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from ..cli_json import load_json_object
+from ..cli_json import load_json_object, print_json_utf8
 from .directions import DesignDirection, suggest_directions, validate_advanced_flag
 
 
@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     result = plan_creative_brief(_brief_from_args(args.brief_json, args.brief_file), advanced=args.advanced)
-    print(json.dumps(asdict(result), ensure_ascii=False, indent=2))
+    print_json_utf8(asdict(result), indent=2)
     return 0
 
 

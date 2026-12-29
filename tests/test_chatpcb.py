@@ -321,6 +321,43 @@ class ChatPCBTests(unittest.TestCase):
         self.assertEqual(combined["route"], "combined")
         self.assertEqual(combined["specialists"], ["chatduino", "chatpcb"])
 
+    def test_audit_gerber_copper_connectivity_and_isolated_segment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "conn"
+            _make_gerber_pack(root, width_mm=40.0, height_mm=25.0, closed_outline=True)
+            # Top: connected chain + one isolated dangling segment
+            (root / "Top.GTL").write_text(
+                "%MOMM*%\n%FSLAX44Y44*%\n"
+                "X100000Y100000D02*\nX200000Y100000D01*\nX200000Y150000D01*\n"
+                "X300000Y50000D02*\nX350000Y50000D01*\n"
+                "M02*\n",
+                encoding="utf-8",
+            )
+            # Bottom: segment connected through drill via at (20, 15)
+            (root / "Bottom.GBL").write_text(
+                "%MOMM*%\n%FSLAX44Y44*%\n"
+                "X200000Y150000D02*\nX250000Y150000D01*\n"
+                "M02*\n",
+                encoding="utf-8",
+            )
+            (root / "Drill.DRL").write_text(
+                "M48\nMETRIC,TZ\nT1C0.300\n%\nT1\nX20.000Y15.000\nM30\n",
+                encoding="utf-8",
+            )
+            (root / "BottomSilk.GBO").write_text("%MOMM*%\n%FSLAX44Y44*%\nM02*\n", encoding="utf-8")
+
+            res = audit_gerber(root)
+            self.assertTrue(res["success"], res["errors"])
+            cc = res["copper_connectivity"]
+            self.assertEqual(cc["top_segments"], 3)
+            self.assertEqual(cc["bottom_segments"], 1)
+            self.assertEqual(cc["via_bridge_count"], 1)
+            self.assertEqual(cc["connected_cluster_count"], 2)
+            self.assertEqual(cc["isolated_single_segments"], 1)
+            self.assertTrue(cc["potential_open_warning"])
+            self.assertIn("ISOLATED_COPPER_SEGMENT", {w["code"] for w in res["warnings"]})
+            self.assertTrue(any("背面丝印" in msg for msg in res["visual_review_checks"]))
+
 
 if __name__ == "__main__":
     unittest.main()

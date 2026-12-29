@@ -16,6 +16,7 @@ from .hardware.workflow import run_project
 from .progress import emit, reporting
 from .runtime_info import identity
 from .sim_catalog import ASSETS, LIBRARY_IDS, STARCORE_BOARD, load_catalog, load_starcore_modules
+from .sim_dynamic import load_scene, render_dynamic_scene_html, run_scene_tests
 
 BOARD_ID = "arduino-uno-r3"
 FLASH_BYTES = 32 * 1024
@@ -282,8 +283,10 @@ def main(argv: list[str] | None = None) -> int:
     entry.add_argument("--sketch", type=Path, help="Compile a custom UNO R3 sketch")
     entry.add_argument("--demo", help="Open a bundled demo by ID")
     entry.add_argument("--library", choices=LIBRARY_IDS, help="Open a board's component library")
+    entry.add_argument("--scene", type=Path, help="Run or preview a declarative custom-board scene JSON")
     entry.add_argument("--list", action="store_true", help="List boards, parts and bundled demos")
     entry.add_argument("--version", action="store_true")
+    parser.add_argument("--test", action="store_true", help="Run headless automated tests for --scene")
     parser.add_argument("--circuit", choices=CIRCUITS, default="button-led", help="Virtual UNO R3 circuit")
     parser.add_argument("--output", type=Path, help="Optional path to the generated HTML")
     parser.add_argument("--open", action="store_true", dest="open_browser")
@@ -298,6 +301,27 @@ def main(argv: list[str] | None = None) -> int:
                   "chatsim_version": load_catalog()["chatsim_version"]}
     elif args.list:
         result = {"success": True, "action": "list", **load_catalog()}
+    elif args.scene is not None:
+        runtime_root = Path(info["runtime_root"])
+        output = args.output.expanduser().resolve() if args.output else None
+        try:
+            scene = load_scene(args.scene)
+            test_report = run_scene_tests(scene)
+            if args.test:
+                result = {"success": test_report["success"], "action": "scene-test", "tests": test_report}
+            else:
+                if output is not None and output.suffix.lower() != ".html":
+                    result = {"success": False, "action": "scene-preview", "error": "output_requires_html_extension"}
+                else:
+                    html = render_dynamic_scene_html(scene, test_report=test_report)
+                    preview = save_preview(html, runtime_root, output)
+                    result = open_preview(
+                        {"success": True, "action": "scene-preview", "tests": test_report},
+                        preview,
+                        args.open_browser,
+                    )
+        except (OSError, ValueError) as exc:
+            result = {"success": False, "action": "scene", "error": str(exc)}
     else:
         output = args.output.expanduser().resolve() if args.output else None
         runtime_root = Path(info["runtime_root"])

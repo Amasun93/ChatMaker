@@ -26,3 +26,16 @@ def load_json_object(
     if not isinstance(payload, dict):
         raise ValueError("request must be an object")
     return payload
+
+
+def print_json_utf8(payload: Any, *, indent: int | None = None) -> None:
+    """Print JSON without crashing on legacy Windows encodings such as cp1252."""
+    text = json.dumps(payload, ensure_ascii=False, indent=indent) + "\n"
+    try:
+        sys.stdout.write(text)
+    except UnicodeEncodeError:
+        if hasattr(sys.stdout, "buffer"):
+            sys.stdout.buffer.write(text.encode("utf-8", errors="replace"))
+        else:
+            sys.stdout.write(json.dumps(payload, ensure_ascii=True, indent=indent) + "\n")
+    sys.stdout.flush()

@@ -32,3 +32,12 @@ For ESP32 and Starcore use the included code and its declared execution mode. Mo
 When adding a board, reuse the exact board/component IDs and their wiring references. Add the schematic outline, tested inputs and outputs, runnable example, execution mode and a hold/release or other observable test together. Keep parts whose behavior is still pending in `reference` status. In source checkouts the inventory lives in `runtime/chatmaker/sim_assets/catalog.json`.
 
 When maintaining Starcore cards in source, register pins in `packs/components` and outlines and mounting holes in `knowledge/mechanical/components`. Run `python scripts/generate_chatsim_starcore_library.py` and add only reviewed appearance details. Keep the catalog IDs when connecting a part to a new executable example.
+
+## Dynamic custom-board preview & automated requirement tests (ChatSim V2)
+
+For newly designed boards from `ChatPCB` (before ordering fabrication), run a declarative `scene.json` with zero external CDN dependencies:
+
+1. Run headless automated checks: `chatmaker-sim --scene <scene.json> --test` (executes `press` / `release` / `toggle` / `turn` / `set` / `skip` steps and validates `lights`, `out`, `state`, and `log` assertions; exits non-zero on failure).
+2. Generate an offline single-file interactive preview: `chatmaker-sim --scene <scene.json> --output <preview.html> --open` (front/back flip with back-silkscreen reminder, toggleable enclosure shell, real-time LEDs/NeoPixels, buzzer audio, fast-forward timer, event log, and test summary panel).
+
+Keep the honesty boundary clear: browser simulation validates interaction logic and pin contracts; RF performance, thermal rise, switch feel, and real LED brightness require physical bring-up.

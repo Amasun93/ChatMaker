@@ -150,6 +150,130 @@ def _check_outline_closure(segments: list[tuple[tuple[float, float], tuple[float
     return all(deg >= 2 and deg % 2 == 0 for deg in degrees.values())
 
 
+def _parse_gerber_flashes(text: str) -> list[tuple[float, float]]:
+    """Parse Gerber D03 flash coordinates (pads/vias) using the same header rules."""
+    unit_scale = 25.4 if "%MOIN*%" in text else 1.0
+    fs_match = _FS_RE.search(text)
+    if fs_match:
+        x_int, x_dec = int(fs_match.group(1)), int(fs_match.group(2))
+        y_int, y_dec = int(fs_match.group(3)), int(fs_match.group(4))
+        leading_zero_omit = "%FSLA" in fs_match.group(0) or "%FSLT" in fs_match.group(0)
+    else:
+        x_int, x_dec, y_int, y_dec = 4, 4, 4, 4
+        leading_zero_omit = True
+
+    def decode(raw: str | None, int_digits: int, dec_digits: int, prev: float) -> float:
+        if raw is None:
+            return prev
+        sign = -1.0 if raw.startswith("-") else 1.0
+        digits = raw.lstrip("+-")
+        if not leading_zero_omit:
+            digits = digits.ljust(int_digits + dec_digits, "0")
+        return sign * (int(digits) / (10 ** dec_digits)) * unit_scale
+
+    cur_x, cur_y = 0.0, 0.0
+    flashes: list[tuple[float, float]] = []
+    for line in text.replace("\r", "\n").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("%") or stripped.startswith("G04"):
+            continue
+        for match in _GERBER_COORD_RE.finditer(stripped):
+            nx = decode(match.group(1), x_int, x_dec, cur_x)
+            ny = decode(match.group(2), y_int, y_dec, cur_y)
+            if match.group(3) == "3":
+                flashes.append((nx, ny))
+            cur_x, cur_y = nx, ny
+    return flashes
+
+
+def _analyze_copper_connectivity(
+    top_segs: list[tuple[tuple[float, float], tuple[float, float]]],
+    bot_segs: list[tuple[tuple[float, float], tuple[float, float]]],
+    top_flashes: list[tuple[float, float]],
+    bot_flashes: list[tuple[float, float]],
+    holes: list[tuple[float, float]],
+    *,
+    tol_mm: float = 0.10,
+) -> dict[str, Any]:
+    """Stdlib union-find connectivity audit across top/bottom copper segments, flashes, and drills."""
+    def cell(pt: tuple[float, float], layer: str) -> tuple[str, int, int]:
+        return (layer, round(pt[0] / tol_mm), round(pt[1] / tol_mm))
+
+    parent: dict[tuple[str, int, int], tuple[str, int, int]] = {}
+    node_count: dict[tuple[str, int, int], int] = {}
+
+    def find(x: tuple[str, int, int]) -> tuple[str, int, int]:
+        while parent.get(x, x) != x:
+            parent[x] = parent.get(parent[x], parent[x])
+            x = parent[x]
+        return x
+
+    def union(a: tuple[str, int, int], b: tuple[str, int, int]) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    def ensure(x: tuple[str, int, int]) -> None:
+        if x not in parent:
+            parent[x] = x
+            node_count[x] = 0
+
+    for layer, segs in (("T", top_segs), ("B", bot_segs)):
+        for p1, p2 in segs:
+            k1, k2 = cell(p1, layer), cell(p2, layer)
+            ensure(k1)
+            ensure(k2)
+            node_count[k1] += 1
+            node_count[k2] += 1
+            union(k1, k2)
+
+    for layer, flashes in (("T", top_flashes), ("B", bot_flashes)):
+        for pt in flashes:
+            k = cell(pt, layer)
+            ensure(k)
+
+    # Link top and bottom copper at plated/via drill locations within tolerance grid.
+    top_cells = {k for k in parent if k[0] == "T"}
+    bot_cells = {k for k in parent if k[0] == "B"}
+    via_links = 0
+    for hx, hy in holes:
+        gx, gy = round(hx / tol_mm), round(hy / tol_mm)
+        t_match = None
+        b_match = None
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if t_match is None and ("T", gx + dx, gy + dy) in top_cells:
+                    t_match = ("T", gx + dx, gy + dy)
+                if b_match is None and ("B", gx + dx, gy + dy) in bot_cells:
+                    b_match = ("B", gx + dx, gy + dy)
+        if t_match is not None and b_match is not None:
+            union(t_match, b_match)
+            via_links += 1
+
+    clusters: dict[tuple[str, int, int], dict[str, int]] = {}
+    for k in parent:
+        r = find(k)
+        c = clusters.setdefault(r, {"nodes": 0, "seg_endpoints": 0})
+        c["nodes"] += 1
+        c["seg_endpoints"] += node_count.get(k, 0)
+
+    isolated_single_segments = sum(1 for c in clusters.values() if c["nodes"] == 2 and c["seg_endpoints"] == 2)
+    single_point_nodes = sum(1 for c in clusters.values() if c["nodes"] == 1 and c["seg_endpoints"] == 0)
+
+    return {
+        "top_segments": len(top_segs),
+        "bottom_segments": len(bot_segs),
+        "top_flashes": len(top_flashes),
+        "bottom_flashes": len(bot_flashes),
+        "via_bridge_count": via_links,
+        "connected_cluster_count": len(clusters),
+        "isolated_single_segments": isolated_single_segments,
+        "unrouted_flash_points": single_point_nodes,
+        "tolerance_mm": tol_mm,
+        "potential_open_warning": isolated_single_segments > 0,
+    }
+
+
 def _audit_folder(folder: Path, *, min_drill_edge_mm: float = 0.30) -> dict[str, Any]:
     files = sorted(p for p in folder.rglob("*") if p.is_file())
     if not files:
@@ -216,12 +340,14 @@ def _audit_folder(folder: Path, *, min_drill_edge_mm: float = 0.30) -> dict[str,
                 })
 
     total_holes = 0
+    all_holes: list[tuple[float, float]] = []
     out_of_bounds_holes: list[dict[str, float]] = []
     near_edge_holes: list[dict[str, float]] = []
     for drill_file in layers.get("drill", []):
         holes, notes = _parse_excellon_holes(drill_file.read_text(encoding="utf-8", errors="replace"))
         unverified.extend(f"{drill_file.name}:{n}" for n in notes)
         total_holes += len(holes)
+        all_holes.extend(holes)
         if board_bbox is not None:
             for hx, hy in holes:
                 if (
@@ -254,6 +380,43 @@ def _audit_folder(folder: Path, *, min_drill_edge_mm: float = 0.30) -> dict[str,
             "samples": near_edge_holes[:5],
         })
 
+    top_segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    bot_segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    top_flashes: list[tuple[float, float]] = []
+    bot_flashes: list[tuple[float, float]] = []
+    if layers.get("top_copper"):
+        raw_top = layers["top_copper"][0].read_text(encoding="utf-8", errors="replace")
+        top_segs, t_notes = _parse_gerber_segments(raw_top)
+        top_flashes = _parse_gerber_flashes(raw_top)
+        unverified.extend(f"{layers['top_copper'][0].name}:{n}" for n in t_notes)
+    if layers.get("bottom_copper"):
+        raw_bot = layers["bottom_copper"][0].read_text(encoding="utf-8", errors="replace")
+        bot_segs, b_notes = _parse_gerber_segments(raw_bot)
+        bot_flashes = _parse_gerber_flashes(raw_bot)
+        unverified.extend(f"{layers['bottom_copper'][0].name}:{n}" for n in b_notes)
+
+    copper_connectivity = _analyze_copper_connectivity(
+        top_segs, bot_segs, top_flashes, bot_flashes, all_holes
+    )
+    if copper_connectivity["isolated_single_segments"] > 0:
+        warnings.append({
+            "code": "ISOLATED_COPPER_SEGMENT",
+            "message": (
+                f"独立连通复核发现 {copper_connectivity['isolated_single_segments']} 条孤立悬浮铜线段，"
+                "请重开工程确认是否未接通或残留废线。"
+            ),
+        })
+
+    visual_review_checks: list[str] = []
+    if layers.get("bottom_silk"):
+        visual_review_checks.append(
+            "检测到背面丝印层：请在水平翻转后的背面图确认文字方向为正字，避免做出来变镜像字。"
+        )
+    if layers.get("outline"):
+        visual_review_checks.append(
+            "请核对 USB-C / 侧向接口是否朝板外并伸出板边约 0.3–1.0mm，金属壳下方避免走高压/5V 线。"
+        )
+
     return {
         "success": len(errors) == 0,
         "layers_detected": {k: [p.name for p in v] for k, v in sorted(layers.items())},
@@ -262,6 +425,8 @@ def _audit_folder(folder: Path, *, min_drill_edge_mm: float = 0.30) -> dict[str,
         "outline_closed": outline_closed,
         "within_jlc_free_100x100": within_free_size,
         "drill_hole_count": total_holes,
+        "copper_connectivity": copper_connectivity,
+        "visual_review_checks": visual_review_checks,
         "errors": errors,
         "warnings": warnings,
         "unverified": unverified,
