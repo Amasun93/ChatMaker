@@ -6,6 +6,8 @@ Apply these printability and tolerance defaults when authoring custom OpenSCAD s
 
 - Design vertical walls as exact multiples of the nozzle width (`0.4 mm`): `0.8 mm` (2 perimeters, minimum flexible membrane), `1.2 mm` (3 perimeters, standard living hinge / clip), `1.6 mm` (4 perimeters, light housing), `2.0–2.4 mm` (5–6 perimeters, structural load-bearing frame).
 - Avoid odd fractions like `1.0 mm` or `1.3 mm` that force thin internal gap-fill passes, slowing prints and causing vibration or weak layer bonding.
+- For precision thin walls on Bambu Lab 0.4 mm nozzles (default outer-wall line width `0.42 mm`), prefer multiples of `0.42 mm` (`0.84 mm`, `1.26 mm`) to avoid micro-gaps and fragmented gap-fill.
+- Align critical Z-axis feature heights to exact multiples of the target layer height (`0.20 mm` for 0.4 mm nozzles; for large parts that may also be printed with a 0.6 mm nozzle at `0.24 mm` layers, use common multiples like `1.2 mm` or `2.4 mm`). Do not blindly drop to `0.16 mm` when it cannot evenly divide the part's key Z dimensions.
 - Keep base plates flat on `Z = 0` with `minZ == 0` and avoid unanchored floating islands (`z_min > 0` without a bridge or pedestal).
 
 ## 2. Support-Free Overhangs, Holes & Chamfers
@@ -14,6 +16,8 @@ Apply these printability and tolerance defaults when authoring custom OpenSCAD s
 - **Teardrop horizontal holes**: Horizontal round holes (`> 4 mm` diameter) droop at the crown when printed sideways. Replace or cap the top arch with a `45 deg` pointed teardrop apex (`polyhedron` / extruded `polygon`) to keep clean clearance without supports.
 - **Elephant-foot & skin-contact chamfers**: Add `0.4–0.6 mm` `45 deg` bottom/edge chamfers where parts touch the build plate or human skin (`>= 0.5 mm` bevels prevent sharp 90-degree print edges from chafing).
 - **Short flat bridges**: Keep unsupported horizontal bridges `<= 15 mm` for rigid filaments (`<= 8 mm` for TPU); prefer staggered double-hole paths or tapered slots over wide flat roofs in flexible filaments.
+- **Single-nozzle AMS flat support plane**: When using dissimilar-material zero-gap support interfaces (PLA <-> PETG, `Top Z = 0 mm`), design supported overhang planes to share the same Z height whenever practical so a single-nozzle AMS printer only performs 1–2 filament swaps with minimal purge waste.
+- **Seam hiding & surface finish**: Place split-shell mating seams along Z-axis vertical sides so they blend into layer lines rather than exposing them on top XY faces; hide unavoidable normal supports on fastener-occluded or interior faces; align infill/toolpath angles parallel to the part's longest shell edge when slicing. For matte layer-hiding finishes that must preserve tight assembly tolerances, prefer CF/GF-filled filaments (hardened-steel nozzle only; avoid `Fuzzy Skin` on mating surfaces).
 
 ## 3. Material-Specific Clearances (0.4 mm Nozzle)
 
